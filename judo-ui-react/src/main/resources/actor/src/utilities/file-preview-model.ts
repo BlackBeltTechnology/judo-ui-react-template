@@ -85,8 +85,26 @@ export const previewKind = (fileName: string, fileType: string): PreviewPlan => 
   return DOWNLOAD;
 };
 
-/** A generically typed copy: the browser can only download it, never render it as a page. */
-export const downloadBlob = (data: Blob | Uint8Array<ArrayBuffer>): Blob => new Blob([data], { type: 'application/octet-stream' });
+/** One `type/subtype` of RFC 6838 restricted-name characters: no list, no wildcard, no empty part. */
+const SINGLE_TYPE = /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/;
+
+/** Types a browser renders as an active document (markup or script) when such a URL is opened. */
+const ACTIVE_TYPE =
+  /^(text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml|application\/xml|[a-z0-9.-]+\/[a-z0-9!#$&^_.-]*\+xml|text\/xsl|text\/javascript|application\/(x-)?javascript|application\/ecmascript|text\/ecmascript)$/;
+
+/**
+ * The Blob type of a saved copy (change restore-download-extension). The server type (the uploader's claim) is kept
+ * when it is one well-formed `type/subtype` and not active content, so a browser can append the matching extension to
+ * a name without one (`doc` -> `doc.docx`). Everything else, and no type at all, is `application/octet-stream`.
+ */
+export const downloadType = (contentType?: string): string => {
+  const type = (contentType ?? '').split(';')[0].trim().toLowerCase();
+  return SINGLE_TYPE.test(type) && !ACTIVE_TYPE.test(type) ? type : 'application/octet-stream';
+};
+
+/** A copy the browser can only download, never render as a page: typed by `downloadType`, generic without a type. */
+export const downloadBlob = (data: Blob | Uint8Array<ArrayBuffer>, contentType?: string): Blob =>
+  new Blob([data], { type: downloadType(contentType) });
 
 /** `data:` URL for bytes (SVG): a script in an SVG shown as `<img src=data:…>` never runs. */
 export const toDataUrl = (type: string, bytes: Uint8Array): string => {
@@ -97,12 +115,12 @@ export const toDataUrl = (type: string, bytes: Uint8Array): string => {
 };
 
 /**
- * Saves data as a file via a short-lived, generically typed object URL. A click handler, never an `href`:
- * there is no link a user could open in a new tab and render. Revoke is delayed because WebKit can fail a
- * download whose URL is revoked right after the click.
+ * Saves data as a file via a short-lived object URL typed by `downloadType(contentType)` (generic without a type).
+ * A click handler, never an `href`: there is no link a user could open in a new tab and render. Revoke is delayed
+ * because WebKit can fail a download whose URL is revoked right after the click.
  */
-export function saveAsDownload(data: Blob | Uint8Array<ArrayBuffer>, filename: string) {
-  const url = URL.createObjectURL(downloadBlob(data));
+export function saveAsDownload(data: Blob | Uint8Array<ArrayBuffer>, filename: string, contentType?: string) {
+  const url = URL.createObjectURL(downloadBlob(data, contentType));
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;
