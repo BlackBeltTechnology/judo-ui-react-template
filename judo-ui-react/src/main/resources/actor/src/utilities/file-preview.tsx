@@ -6,7 +6,7 @@
  * from a Blob whose type this file chose, and is revoked on unmount.
  *  - an app-registered provider (FILE_PREVIEW_HOOK_INTERFACE_KEY) is asked first;
  *  - PDF → iframe; photo / SVG → `<img>`; video / audio → player; text → `<pre>`;
- *  - HTML, XML and everything else → "no preview" + a generic download.
+ *  - HTML, XML and everything else → "no preview" + a download typed by `downloadType` (generic for active content).
  */
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -33,18 +33,20 @@ export function FilePreview({ blob, fileName, fileType }: FilePreviewProps) {
   if (custom !== undefined && custom !== null) {
     return <>{custom}</>;
   }
-  return <TypedPreview blob={blob} fileName={fileName} plan={previewKind(fileName, fileType)} height={height} />;
+  return <TypedPreview blob={blob} fileName={fileName} fileType={fileType} plan={previewKind(fileName, fileType)} height={height} />;
 }
 
 export interface TypedPreviewProps {
   blob: Blob;
   fileName: string;
+  /** The server type: only handed to the Download button, which saves the copy by `downloadType`. */
+  fileType?: string;
   plan: PreviewPlan;
   height: number;
 }
 
 /** `content`: an object URL (pdf / image / video / audio), a `data:` URL (svg) or the text (text). */
-export function TypedPreview({ blob, fileName, plan: { kind, type }, height }: TypedPreviewProps) {
+export function TypedPreview({ blob, fileName, fileType, plan: { kind, type }, height }: TypedPreviewProps) {
   const { t } = useTranslation();
   const [content, setContent] = useState<string>();
   const [failed, setFailed] = useState(false);
@@ -80,7 +82,7 @@ export function TypedPreview({ blob, fileName, plan: { kind, type }, height }: T
         severity="info"
         data-testid="file-no-preview"
         action={
-          <Button size="small" onClick={() => saveAsDownload(blob, fileName)} data-testid="file-download">
+          <Button size="small" onClick={() => saveAsDownload(blob, fileName, fileType)} data-testid="file-download">
             {t('judo.files.download', { defaultValue: 'Download' })}
           </Button>
         }

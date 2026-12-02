@@ -1894,8 +1894,15 @@ const fileName = extractFileNameFromToken(data.attachment, 'unnamed');
 
 The inline preview shows files by an allow-list of types, never by the type the uploader claimed: PDF in an iframe,
 photos and SVG as `<img>` (SVG as a `data:` URL, so its script never runs), video / audio in a player, text as plain
-text. HTML, XML and every unknown type show "No preview" with a *Download* button. Every download is a generic copy
-started from a click handler, and object URLs are freed after use.
+text. HTML, XML and every unknown type show "No preview" with a *Download* button.
+
+Every download is started from a click handler, and object URLs are freed after use. The saved copy keeps the
+server content type when it is one well-formed `type/subtype` and not active content, so the browser can name a file
+stored without an extension after its type (`doc` with Word content is saved as `doc.docx`). HTML, XHTML, XML
+(including `+xml` types), SVG, XSL and JavaScript, as well as an empty, malformed or listed type, are saved as a
+generic `application/octet-stream` copy. A file name that already has an extension is kept as it is. Custom code can
+use the same rule: `saveAsDownload(data, fileName, contentType)` from `~/utilities/file-preview-model`; without
+`contentType` the copy is generic.
 
 The framework knows no application-specific format (for example `.eml`). To open one, register a provider under
 `FILE_PREVIEW_HOOK_INTERFACE_KEY`. It receives the file name and the downloaded bytes and returns a viewer, or
