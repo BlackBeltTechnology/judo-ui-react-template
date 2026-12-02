@@ -26,6 +26,14 @@ Test-first: in each group, write the failing test, watch it fail, then implement
 - [x] 4.3 Manual browser check with the five-browser harness (Chrome, Brave, Chromium, Firefox, Safari) using the generated `saveAsDownload`: `doc`/docx → `doc.docx`, `report`/pdf → `report.pdf`, `page`/html → `page`, `vec`/svg → `vec`, `typed.docx` unchanged. Verify: results match the spec scenarios; record the table in the PR description.
   - Result 2026-12-02 (generated `saveAsDownload` bundled with the app's esbuild; Chrome 158, Brave 157, Chromium 156, Firefox 161, Safari 27.0.1): `doc`→`doc.docx`, `sheet`→`sheet.xlsx`, `report`→`report.pdf`, `pic`→`pic.png`, `zipped`→`zipped.zip`, `notes`→`notes.txt` (Firefox: `notes`, as before #610); `page` (html), `vec` (svg), `feed` (atom+xml), `script` (js), `listed` (`video/mp4,text/html`), `empty`, `custom` (no type) stay bare; `typed.docx`, `v1.final` unchanged. 0 mismatches. Paste into the PR description.
 
+## 5. Review follow-up (design D5)
+
+- [x] 5.1 Rename `file-preview-model.ts`, `file-preview.tsx`, `file-preview-hook.ts` to `.hbs` (git mv), rewrite the five `sx={{ … }}` in `file-preview.tsx.hbs` to `sx={ { … } }`, and in `ui-react.yaml` point the three `templateName`s at `.hbs` and drop `copy: true`. Verify: `grep -c '{{'` is 0 in the three files and a regenerated itest app contains the three files at the same paths.
+- [x] 5.2 Download part of `file-preview-model.ts.hbs` only, per D5 (minimal diff): `SINGLE_MEDIA_TYPE`, `ACTIVE_MEDIA_TYPES` + `isActiveMediaType`, `downloadType`, optional `contentType`; preview part, `toDataUrl` and #610 comments byte-identical to develop. Verify: the existing 69 `file-preview-model.test.ts` cases pass unchanged; `git diff origin/develop` touches only the download part.
+- [x] 5.3 No comment changes beyond what became wrong: `file-preview-hook.ts.hbs` identical to develop, `file-preview.tsx.hbs` only the "generic download" header line. Verify: `git diff origin/develop` of the hook file is a pure rename.
+- [x] 5.4 Update `utilities/AGENTS.md` rows (new `.hbs` names, D5) and run `mvn clean install`. Verify: BUILD SUCCESS for all 13 itest modules, 155 vitest cases green in ActionGroupTest God, no snapshot diff.
+- [x] 5.5 Commit as a second commit on PR #612 (only after the user says so) and push.
+
 ## Workflow follow-up
 
 - Open the PR `JNG-6457 Restore extension of downloaded files without one` from `feature/JNG-6457_restore_download_extension` once the user approves the commit.

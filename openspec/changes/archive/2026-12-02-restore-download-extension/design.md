@@ -55,6 +55,26 @@ A `downloadType` table and `downloadBlob(...).type` checks are added to `file-pr
 
 Browser naming (`doc` → `doc.docx`) is browser behaviour, not our code: it is verified manually (task list) with the same five-browser harness used for the analysis, not in CI.
 
+### D5 — Review follow-up: template convention and a readable `file-preview-model`
+
+Review of PR #612 found the code hard to read and #610's files outside the template convention.
+
+**Convention.** Every non-test source in `actor/src/utilities/` is a rendered `.hbs` template, even without Handlebars expressions (`helper.ts.hbs`, `tokens.ts.hbs`); only tests and static assets are `copy: true`. #610 added three exceptions. They become templates:
+
+| Now (`copy: true`) | Becomes |
+|---|---|
+| `file-preview-model.ts` | `file-preview-model.ts.hbs` |
+| `file-preview.tsx` | `file-preview.tsx.hbs` (5× `sx={{ … }}` → `sx={ { … } }`, as in `file-handling.tsx.hbs`) |
+| `file-preview-hook.ts` | `file-preview-hook.ts.hbs` |
+
+`ui-react.yaml`: `templateName` gets `.hbs`, `copy: true` is removed; generated paths stay the same. Test files and `file-preview-vectors.json` stay `copy: true`.
+
+**No new module.** `saveAsDownload` is the download function (used by `downloadFile` attachment, `exportFile` and the preview's "No preview → Download" button). It stays in `file-preview-model`: moving it to `file-handling.tsx.hbs` would make `file-handling` and `file-preview` import each other.
+
+**Minimal diff.** Only the download part of `file-preview-model.ts.hbs` changes: `SINGLE_MEDIA_TYPE`, `ACTIVE_MEDIA_TYPES` `Set` plus `+xml` (`isActiveMediaType`, readable instead of one long regex), `downloadType`, and the optional `contentType` of `downloadBlob` / `saveAsDownload` (its doc: "generically typed" → "typed by `downloadType`"). The preview part, `toDataUrl` and all #610 comments stay byte-identical to develop. `file-preview-hook.ts.hbs` is a pure rename. `file-preview.tsx.hbs` changes only by the `{ { … } }` escaping, the `fileType` prop / forwarding and the header line that said "generic download". No process comments (change ids) are added.
+
+Alternatives: a separate `file-download` module (rejected in review, no new module); leaving #610's files as `copy: true` (rejected, breaks the convention).
+
 ## Risks / Trade-offs
 
 - [The server type is the uploader's claim; a file can be given any non-active type] → The worst outcome is a misleading extension (`page` with HTML bytes claimed as `application/pdf` → `page.pdf`). The browser only downloads, never renders it; the OS opens it with the claimed type's application. Same exposure as before #610 and as naming the file `page.pdf` at upload.
@@ -62,6 +82,8 @@ Browser naming (`doc` → `doc.docx`) is browser behaviour, not our code: it is 
 - [Windows and mobile browsers untested] → Chrome on Windows uses the same naming logic; add a Windows Chrome/Edge check to the manual verification if a machine is available.
 - [Firefox keeps `notes` without `.txt` for `text/plain`] → Pre-#610 behaviour too; accepted.
 - [HTML/SVG/XML files stored without an extension stay bare] → Deliberate (no option C); documented.
+- [D5: a `{{` left in a `.hbs` file breaks generation or changes output] → All five `sx={{` are rewritten; generation of every itest module plus `tsc` / Vite build catches any leftover.
+- [D5: judo-frontend-runtime keeps a copy of these files] → Generated output stays the same apart from formatting (Biome normalises `{ {`); the runtime copy is a follow-up anyway.
 
 ## Migration Plan
 
