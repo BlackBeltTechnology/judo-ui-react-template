@@ -151,6 +151,7 @@ directory is git-ignored — IDE settings stay local to each developer.
 3. **Keep changes minimal and DRY.** Prefer the smallest edit that works; when the same pattern appears in several templates or helpers, extract it into a fragment or a shared helper instead of copying it.
 4. **Implement test-first.** Write or update the test/snapshot expectation that defines the behaviour, watch it fail, then make it pass.
 5. **Check in before a major change.** Explain the plan and get it verified before large or structural edits, and give a high-level summary of what changed after each step.
+6. **Follow the coding rules.** Before writing or reviewing templates, helpers, snapshots or a PR, read [`.agents/skills/judo-react-template-rules/SKILL.md`](.agents/skills/judo-react-template-rules/SKILL.md) and run its pre-DONE check (section 12) before reporting done.
 
 <!-- dox-doctrine -->
 ## Documentation Update Protocol (WRITE discipline)
