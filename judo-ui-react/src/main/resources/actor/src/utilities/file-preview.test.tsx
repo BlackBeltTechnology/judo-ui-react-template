@@ -1,16 +1,27 @@
+import type { ButtonProps } from '@mui/material/Button';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { previewKind, saveAsDownload } from '~/utilities/file-preview-model';
 import { TypedPreview } from '~/utilities/file-preview';
 
-// no DOM: a plain <button> stands in for the MUI Button and hands its click handler to the test
-const clicks = vi.hoisted(() => [] as Array<() => void>);
+// TypedPreview's click handlers take no event, so the mock calls them without one
+type MockButtonProps = Pick<ButtonProps, 'children'> & { onClick?: () => void; 'data-testid'?: string };
+
+const DOWNLOAD_TEST_ID = 'file-download';
+
+// no DOM: a plain <button> stands in for the MUI Button and hands its click handler to the test, keyed by test id
+const clicks = vi.hoisted(() => new Map<string, () => void>());
 vi.mock('@mui/material/Button', () => ({
-  default: ({ onClick, children, ...rest }: { onClick: () => void; children?: unknown; 'data-testid'?: string }) => {
-    clicks.push(onClick);
-    return <button type="button" data-testid={rest['data-testid']}>{children as string}</button>;
+  default: ({ onClick, children, 'data-testid': testId }: MockButtonProps) => {
+    if (onClick && testId) clicks.set(testId, onClick);
+    return <button type="button" data-testid={testId}>{children}</button>;
   },
 }));
+
+const clickDownload = () => {
+  expect(clicks.has(DOWNLOAD_TEST_ID)).toBe(true);
+  clicks.get(DOWNLOAD_TEST_ID)?.();
+};
 vi.mock('~/utilities/file-preview-model', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~/utilities/file-preview-model')>()),
   saveAsDownload: vi.fn(),
@@ -26,7 +37,7 @@ const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 
 describe('TypedPreview', () => {
   beforeEach(() => {
-    clicks.length = 0;
+    clicks.clear();
     vi.mocked(saveAsDownload).mockClear();
   });
 
@@ -40,7 +51,7 @@ describe('TypedPreview', () => {
   ])('%s as %s shows "no preview" and never an iframe or the file', (name, type) => {
     const out = html(name, type);
     expect(out).toContain('data-testid="file-no-preview"');
-    expect(out).toContain('data-testid="file-download"');
+    expect(out).toContain(`data-testid="${DOWNLOAD_TEST_ID}"`);
     expect(out).not.toContain('<iframe');
     expect(out).not.toContain('<script');
   });
@@ -48,14 +59,14 @@ describe('TypedPreview', () => {
   it('Download of a file it cannot show saves it with the server type, so `doc` becomes `doc.docx`', () => {
     const blob = new Blob(['PK']);
     expect(html('doc', DOCX, blob)).toContain('data-testid="file-no-preview"');
-    clicks.at(-1)?.();
+    clickDownload();
     expect(saveAsDownload).toHaveBeenCalledWith(blob, 'doc', DOCX);
   });
 
   it('Download of HTML passes the server type on; the save utility makes it a generic copy', () => {
     const blob = new Blob(['<p>x</p>']);
     html('page', 'text/html', blob);
-    clicks.at(-1)?.();
+    clickDownload();
     expect(saveAsDownload).toHaveBeenCalledWith(blob, 'page', 'text/html');
   });
 });
