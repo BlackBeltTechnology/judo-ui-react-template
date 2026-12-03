@@ -6,6 +6,8 @@
  * the preview forces, never the uploader's claim. Every display kind is safe for any bytes, so a wrong
  * classification can only make a preview fail, never run code.
  */
+import type { AxiosHeaderValue } from 'axios';
+
 export type PreviewKind = 'pdf' | 'image' | 'svg' | 'video' | 'audio' | 'text' | 'download';
 
 export interface PreviewPlan {
@@ -73,7 +75,7 @@ const DOWNLOAD: PreviewPlan = { kind: 'download', type: '' };
 export const GENERIC_MEDIA_TYPE = 'application/octet-stream';
 
 /** `type/subtype` without parameters, lower case; '' for anything but a string (an axios header can be a list or null). */
-const mediaType = (raw: unknown): string => (typeof raw === 'string' ? raw.split(';')[0].trim().toLowerCase() : '');
+const mediaType = (raw?: AxiosHeaderValue): string => (typeof raw === 'string' ? raw.split(';')[0].trim().toLowerCase() : '');
 
 export const previewKind = (fileName: string, fileType: string): PreviewPlan => {
   const stored = mediaType(fileType);
@@ -113,13 +115,13 @@ const isActiveMediaType = (type: string): boolean => ACTIVE_MEDIA_TYPES.has(type
  * The media type of a saved copy. Browsers add the matching extension to a file name without one, so the server type
  * is kept unless it is active content or not a single media type.
  */
-export const downloadType = (contentType?: unknown): string => {
+export const downloadType = (contentType?: AxiosHeaderValue): string => {
   const type = mediaType(contentType);
   return SINGLE_MEDIA_TYPE.test(type) && !isActiveMediaType(type) ? type : GENERIC_MEDIA_TYPE;
 };
 
 /** A copy the browser can only download, never render as a page. */
-export const downloadBlob = (data: Blob | Uint8Array<ArrayBuffer>, contentType?: unknown): Blob =>
+export const downloadBlob = (data: Blob | Uint8Array<ArrayBuffer>, contentType?: AxiosHeaderValue): Blob =>
   new Blob([data], { type: downloadType(contentType) });
 
 /** `data:` URL for bytes (SVG): a script in an SVG shown as `<img src=data:…>` never runs. */
@@ -135,7 +137,7 @@ export const toDataUrl = (type: string, bytes: Uint8Array): string => {
  * there is no link a user could open in a new tab and render. Revoke is delayed because WebKit can fail a
  * download whose URL is revoked right after the click.
  */
-export function saveAsDownload(data: Blob | Uint8Array<ArrayBuffer>, filename: string, contentType?: unknown) {
+export function saveAsDownload(data: Blob | Uint8Array<ArrayBuffer>, filename: string, contentType?: AxiosHeaderValue) {
   const url = URL.createObjectURL(downloadBlob(data, contentType));
   const link = document.createElement('a');
   link.href = url;
