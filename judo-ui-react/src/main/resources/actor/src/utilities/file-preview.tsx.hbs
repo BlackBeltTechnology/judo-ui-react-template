@@ -6,7 +6,7 @@
  * from a Blob whose type this file chose, and is revoked on unmount.
  *  - an app-registered provider (FILE_PREVIEW_HOOK_INTERFACE_KEY) is asked first;
  *  - PDF → iframe; photo / SVG → `<img>`; video / audio → player; text → `<pre>`;
- *  - HTML, XML and everything else → "no preview" + a generic download.
+ *  - HTML, XML and everything else → "no preview" + Download.
  */
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -33,18 +33,19 @@ export function FilePreview({ blob, fileName, fileType }: FilePreviewProps) {
   if (custom !== undefined && custom !== null) {
     return <>{custom}</>;
   }
-  return <TypedPreview blob={blob} fileName={fileName} plan={previewKind(fileName, fileType)} height={height} />;
+  return <TypedPreview blob={blob} fileName={fileName} fileType={fileType} plan={previewKind(fileName, fileType)} height={height} />;
 }
 
 export interface TypedPreviewProps {
   blob: Blob;
   fileName: string;
+  fileType?: string;
   plan: PreviewPlan;
   height: number;
 }
 
 /** `content`: an object URL (pdf / image / video / audio), a `data:` URL (svg) or the text (text). */
-export function TypedPreview({ blob, fileName, plan: { kind, type }, height }: TypedPreviewProps) {
+export function TypedPreview({ blob, fileName, fileType, plan: { kind, type }, height }: TypedPreviewProps) {
   const { t } = useTranslation();
   const [content, setContent] = useState<string>();
   const [failed, setFailed] = useState(false);
@@ -80,7 +81,7 @@ export function TypedPreview({ blob, fileName, plan: { kind, type }, height }: T
         severity="info"
         data-testid="file-no-preview"
         action={
-          <Button size="small" onClick={() => saveAsDownload(blob, fileName)} data-testid="file-download">
+          <Button size="small" onClick={() => saveAsDownload(blob, fileName, fileType)} data-testid="file-download">
             {t('judo.files.download', { defaultValue: 'Download' })}
           </Button>
         }
@@ -94,7 +95,7 @@ export function TypedPreview({ blob, fileName, plan: { kind, type }, height }: T
   }
   switch (kind) {
     case 'pdf':
-      return <iframe src={content} title={fileName} width={'100%'} height={height} style={{ border: 0 }} />;
+      return <iframe src={content} title={fileName} width={'100%'} height={height} style={ { border: 0 } } />;
     case 'image':
     case 'svg':
       return (
@@ -103,19 +104,19 @@ export function TypedPreview({ blob, fileName, plan: { kind, type }, height }: T
           src={content}
           alt={fileName}
           data-testid="file-preview-image"
-          sx={{ display: 'block', maxWidth: '100%', maxHeight: height, mx: 'auto' }}
+          sx={ { display: 'block', maxWidth: '100%', maxHeight: height, mx: 'auto' } }
         />
       );
     case 'video':
-      return <Box component="video" controls src={content} data-testid="file-preview-video" sx={{ maxWidth: '100%', maxHeight: height }} />;
+      return <Box component="video" controls src={content} data-testid="file-preview-video" sx={ { maxWidth: '100%', maxHeight: height } } />;
     case 'audio':
-      return <Box component="audio" controls src={content} data-testid="file-preview-audio" sx={{ width: '100%' }} />;
+      return <Box component="audio" controls src={content} data-testid="file-preview-audio" sx={ { width: '100%' } } />;
     default:
       return (
         <Box
           component="pre"
           data-testid="file-text"
-          sx={{ m: 0, maxHeight: height, overflow: 'auto', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+          sx={ { m: 0, maxHeight: height, overflow: 'auto', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }
         >
           {content}
         </Box>
