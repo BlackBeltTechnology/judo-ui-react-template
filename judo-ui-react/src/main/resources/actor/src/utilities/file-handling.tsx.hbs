@@ -30,7 +30,7 @@ export const fileHandling: FileHandlingHook = () => {
     const exportFile = (response: any) => {
       if (response && response.status === 200) {
         const fileName = response.headers['content-disposition'].match(/filename=\"(.*)\"/)[1];
-        saveAsDownload(response.data, fileName);
+        saveAsDownload(response.data, fileName, response.headers['content-type']);
       } else {
         throw new Error('Error processing download response: ' + response);
       }
@@ -87,7 +87,7 @@ export const fileHandling: FileHandlingHook = () => {
                     ),
                 });
             } else {
-                saveAsDownload(response.data, fileName);
+                saveAsDownload(response.data, fileName, fileType);
             }
         } else {
             throw new Error('Error processing download response: ' + response);

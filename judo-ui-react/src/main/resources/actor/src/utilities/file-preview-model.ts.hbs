@@ -69,12 +69,18 @@ const MEDIA_TYPE = new Map<string, string>(
 
 const DOWNLOAD: PreviewPlan = { kind: 'download', type: '' };
 
+/** The type of a copy the browser can only download. */
+export const GENERIC_MEDIA_TYPE = 'application/octet-stream';
+
+/** `type/subtype` without parameters, lower case; '' for anything but a string (an axios header can be a list or null). */
+const mediaType = (raw: unknown): string => (typeof raw === 'string' ? raw.split(';')[0].trim().toLowerCase() : '');
+
 export const previewKind = (fileName: string, fileType: string): PreviewPlan => {
-  const stored = (fileType ?? '').split(';')[0].trim().toLowerCase();
+  const stored = mediaType(fileType);
   const name = (fileName ?? '').toLowerCase();
   // a name without a dot has no extension (`pdf` is not a `.pdf`)
   const extension = name.includes('.') ? (name.split('.').pop() ?? '') : '';
-  const type = stored && stored !== 'application/octet-stream' ? stored : (TYPE_BY_EXTENSION.get(extension) ?? '');
+  const type = stored && stored !== GENERIC_MEDIA_TYPE ? stored : (TYPE_BY_EXTENSION.get(extension) ?? '');
 
   if (type === 'application/pdf') return { kind: 'pdf', type };
   if (type === 'image/svg+xml') return { kind: 'svg', type };
@@ -85,8 +91,36 @@ export const previewKind = (fileName: string, fileType: string): PreviewPlan => 
   return DOWNLOAD;
 };
 
-/** A generically typed copy: the browser can only download it, never render it as a page. */
-export const downloadBlob = (data: Blob | Uint8Array<ArrayBuffer>): Blob => new Blob([data], { type: 'application/octet-stream' });
+/** A single `type/subtype` (RFC 6838 characters): no list, no wildcard, no empty part. */
+const SINGLE_MEDIA_TYPE = /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/;
+
+/** Rendered by a browser as an active document; every `+xml` type (SVG, XHTML, Atom …) is active too. */
+const ACTIVE_MEDIA_TYPES = new Set([
+  'text/html',
+  'text/xml',
+  'application/xml',
+  'text/xsl',
+  'text/javascript',
+  'application/javascript',
+  'application/x-javascript',
+  'text/ecmascript',
+  'application/ecmascript',
+]);
+
+const isActiveMediaType = (type: string): boolean => ACTIVE_MEDIA_TYPES.has(type) || type.endsWith('+xml');
+
+/**
+ * The media type of a saved copy. Browsers add the matching extension to a file name without one, so the server type
+ * is kept unless it is active content or not a single media type.
+ */
+export const downloadType = (contentType?: unknown): string => {
+  const type = mediaType(contentType);
+  return SINGLE_MEDIA_TYPE.test(type) && !isActiveMediaType(type) ? type : GENERIC_MEDIA_TYPE;
+};
+
+/** A copy the browser can only download, never render as a page. */
+export const downloadBlob = (data: Blob | Uint8Array<ArrayBuffer>, contentType?: unknown): Blob =>
+  new Blob([data], { type: downloadType(contentType) });
 
 /** `data:` URL for bytes (SVG): a script in an SVG shown as `<img src=data:…>` never runs. */
 export const toDataUrl = (type: string, bytes: Uint8Array): string => {
@@ -97,12 +131,12 @@ export const toDataUrl = (type: string, bytes: Uint8Array): string => {
 };
 
 /**
- * Saves data as a file via a short-lived, generically typed object URL. A click handler, never an `href`:
+ * Saves data as a file via a short-lived object URL typed by `downloadType`. A click handler, never an `href`:
  * there is no link a user could open in a new tab and render. Revoke is delayed because WebKit can fail a
  * download whose URL is revoked right after the click.
  */
-export function saveAsDownload(data: Blob | Uint8Array<ArrayBuffer>, filename: string) {
-  const url = URL.createObjectURL(downloadBlob(data));
+export function saveAsDownload(data: Blob | Uint8Array<ArrayBuffer>, filename: string, contentType?: unknown) {
+  const url = URL.createObjectURL(downloadBlob(data, contentType));
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;
