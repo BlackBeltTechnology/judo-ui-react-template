@@ -37,7 +37,7 @@ import { mainContainerPadding } from '../../theme';
 import { DropdownButton } from '../DropdownButton';
 import { TrinaryLogicCombobox } from '../widgets/TrinaryLogicCombobox';
 import { MdiIcon } from '../MdiIcon';
-import { buildDialogTestId, buildDialogRoleTestId, buildFieldTestId, buildFieldButtonTestId, buildFilterPanelTestId, buildFilterPanelColumnInputTestId, buildFilterPanelColumnOptionTestId, buildFilterPanelRoleTestId, buildFilterPanelRowRemoveTestId, buildFilterPanelOperatorInputTestId, buildFilterPanelOperatorOptionTestId, buildFilterPanelRowTestId, buildFilterPanelValueInputTestId } from '~/utilities/transfer-id';
+import { buildDialogTestId, buildDialogRoleTestId, buildFieldTestId, buildFieldButtonTestId, buildFilterPanelTestId, buildFilterPanelColumnInputTestId, buildFilterPanelColumnOptionTestId, buildFilterPanelRoleTestId, buildFilterPanelRowRemoveTestId, buildFilterPanelOperatorInputTestId, buildFilterPanelOperatorOptionTestId, buildFilterPanelRowTestId, buildFilterPanelValueInputTestId, buildNativeInputTestId } from '~/utilities/transfer-id';
 
 const FilterOperator = ({ id, tableTestId, index, filter, setFilterOperator }: IndexedFilterProps<FilterOperatorProps>) => {
   const { t } = useTranslation();
@@ -80,9 +80,9 @@ const FilterInput = ({ id, tableTestId, index, filter, setFilterValue }: Indexed
   const valueClassName = `${id}-value`;
 
   // The canonical `::value` role sits on the focusable input of the text-like
-  // value editors (string, numeric, enumeration).
-  // The date, dateTime, boolean and trinary editors do not accept `inputProps`,
-  // so they carry no `::value` role yet.
+  // value editors (string, numeric, enumeration) and on the field root of the
+  // date-like editors, whose value input carries `::value::input`.
+  const valueTestId = buildFilterPanelValueInputTestId(tableTestId, index);
 
   return (
     <>
@@ -111,12 +111,17 @@ const FilterInput = ({ id, tableTestId, index, filter, setFilterValue }: Indexed
                 onChange={(newValue) => setFilterValue(filter, newValue)}
                 slotProps={ {
                     textField: {
-                        InputProps: {
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <MdiIcon path="calendar_month" />
-                                </InputAdornment>
-                            ),
+                        // Spread: MUI X 8 types this slot without data-* keys; PickersTextField forwards it to its root.
+                        ...{ 'data-testid': valueTestId },
+                        slotProps: {
+                            htmlInput: { 'data-testid': buildNativeInputTestId(valueTestId) },
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <MdiIcon path="calendar_month" />
+                                    </InputAdornment>
+                                ),
+                            },
                         },
                     },
                 } }
@@ -134,12 +139,17 @@ const FilterInput = ({ id, tableTestId, index, filter, setFilterValue }: Indexed
                 onChange={(newValue) => setFilterValue(filter, newValue)}
                 slotProps={ {
                     textField: {
-                        InputProps: {
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <MdiIcon path="calendar-range" />
-                                </InputAdornment>
-                            ),
+                        // Spread: MUI X 8 types this slot without data-* keys; PickersTextField forwards it to its root.
+                        ...{ 'data-testid': valueTestId },
+                        slotProps: {
+                            htmlInput: { 'data-testid': buildNativeInputTestId(valueTestId) },
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <MdiIcon path="calendar-range" />
+                                    </InputAdornment>
+                                ),
+                            },
                         },
                     },
                 } }

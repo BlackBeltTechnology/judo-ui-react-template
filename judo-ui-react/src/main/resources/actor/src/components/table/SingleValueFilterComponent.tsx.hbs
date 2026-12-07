@@ -10,6 +10,7 @@ import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Filter, FilterEnumValue, FilterType, Operation } from '~/components-api';
 import { buildFilter } from '~/utilities';
+import { buildNativeInputTestId } from '~/utilities/transfer-id';
 import { MdiIcon } from '~/components/MdiIcon';
 import { TrinaryLogicCombobox } from '~/components/widgets';
 
@@ -132,12 +133,17 @@ export const SingleValueFilterComponent: FC<SingleValueFilterComponentProps<any>
                 slotProps={ {
                   textField: {
                     variant: 'standard',
-                    InputProps: {
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <MdiIcon path={filter.filterOption.icon ?? 'calendar_month'} />
-                        </InputAdornment>
-                      ),
+                    // Spread: MUI X 8 types this slot without data-* keys; PickersTextField forwards it to its root.
+                    ...{ 'data-testid': testId },
+                    slotProps: {
+                      htmlInput: { 'data-testid': buildNativeInputTestId(testId) },
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <MdiIcon path={filter.filterOption.icon ?? 'calendar_month'} />
+                          </InputAdornment>
+                        ),
+                      },
                     },
                   },
                 } }
@@ -155,12 +161,17 @@ export const SingleValueFilterComponent: FC<SingleValueFilterComponentProps<any>
                 slotProps={ {
                   textField: {
                     variant: 'standard',
-                    InputProps: {
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <MdiIcon path={filter.filterOption.icon ?? 'calendar-range'} />
-                        </InputAdornment>
-                      ),
+                    // Spread: MUI X 8 types this slot without data-* keys; PickersTextField forwards it to its root.
+                    ...{ 'data-testid': testId },
+                    slotProps: {
+                      htmlInput: { 'data-testid': buildNativeInputTestId(testId) },
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <MdiIcon path={filter.filterOption.icon ?? 'calendar-range'} />
+                          </InputAdornment>
+                        ),
+                      },
                     },
                   },
                 } }

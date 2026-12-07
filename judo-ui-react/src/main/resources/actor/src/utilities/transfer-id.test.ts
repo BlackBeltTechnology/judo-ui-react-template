@@ -21,6 +21,7 @@ import {
   buildFilterPanelOperatorInputTestId,
   buildFilterPanelTestId,
   buildFilterPanelValueInputTestId,
+  buildNativeInputTestId,
   buildFixedFilterTestId,
   buildFixedFiltersTestId,
   buildRowActionTestId,
@@ -79,6 +80,12 @@ describe('buildFilterPanelTestId', () => {
     expect(buildFilterPanelColumnInputTestId(table)).toBe('table::Galaxies::filter-panel::column');
     expect(buildFilterPanelOperatorInputTestId(table)).toBe('table::Galaxies::filter-panel::operator');
     expect(buildFilterPanelValueInputTestId(table)).toBe('table::Galaxies::filter-panel::value');
+  });
+
+  it('appends the native input role to a composite editor id', () => {
+    expect(buildNativeInputTestId(buildFilterPanelValueInputTestId(table, 0))).toBe(
+      'table::Galaxies::filter-panel::row::0::value::input',
+    );
   });
 
   it('falls back to unknown for a missing table id', () => {
