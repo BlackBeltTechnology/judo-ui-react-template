@@ -472,8 +472,8 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         // added new items
         if (newSelectionArray.length > currentSelectionArray.length) {
           const diff = newSelectionArray.length - currentSelectionArray.length;
-          const newItemsId = newSelectionArray.slice(diff * -1);
-          const newItems: TStored[] = data.filter((value) => newItemsId.indexOf(resolveTransferId(value) as GridRowId) !== -1) as TStored[];
+          const newItemsId = new Set<GridRowId>(newSelectionArray.slice(diff * -1));
+          const newItems: TStored[] = data.filter((value) => newItemsId.has(resolveTransferId(value))) as TStored[];
           if (setSelectionDiff !== undefined) {
             setSelectionDiff((prevSelectedItems: TStored[]) => {
               if (!Array.isArray(prevSelectedItems)) return [];
@@ -484,11 +484,12 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         }
        // removed items
         if (newSelectionArray.length < currentSelectionArray.length) {
-          const removedItemsId = currentSelectionArray.filter((value) => newSelectionArray.indexOf(value) === -1);
+          const selectedIds = new Set<GridRowId>(newSelectionArray);
+          const removedItemsId = new Set<GridRowId>(currentSelectionArray.filter((value) => !selectedIds.has(value)));
           if (setSelectionDiff !== undefined) {
             setSelectionDiff((prevSelectedItems: TStored[]) => {
               if (!Array.isArray(prevSelectedItems)) return [];
-                return [...prevSelectedItems.filter((value) => removedItemsId.indexOf(resolveTransferId(value) as GridRowId) === -1)];
+                return [...prevSelectedItems.filter((value) => !removedItemsId.has(resolveTransferId(value)))];
               }
             );
           }
