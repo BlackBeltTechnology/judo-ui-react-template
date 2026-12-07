@@ -17,14 +17,9 @@ import {
   GridRowModes,
   GridRowEditStopReasons,
   GridRowParams,
-  GridRow,
-  GridRowProps,
-  GridCell,
-  GridCellProps,
-  GridFilterPanel,
 } from '@mui/x-data-grid{{ getMUIDataGridPlanSuffix }}';
 import { ComponentProxy, useTrackService } from '@pandino/react-hooks';
-import { type ComponentProps, MouseEvent, memo, useCallback, useMemo, useRef, useState, useEffect, ElementType } from 'react';
+import { MouseEvent, useCallback, useMemo, useRef, useState, useEffect, ElementType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import { Filter, FilterOption } from '~/components-api';
@@ -59,7 +54,8 @@ import {
 from '~/utilities';
 import type { TableRowAction, FiltersSerializer, DialogResultReason{{# if isMUILicensePlanPro }}, PersistedColumnInfo{{/ if }} } from '~/utilities';
 import type { QueryCustomizer } from '~/services/data-api/common/QueryCustomizer';
-import { isNewRow, newTempId, resolveTransferId, buildButtonTestId, buildTableTestId, buildTableGridTestId, buildTableLoadingTestId, buildRowTestId, buildCellTestId, buildFilterPanelTestId, buildFilterPanelColumnInputTestId, buildFilterPanelOperatorInputTestId, buildFilterPanelValueInputTestId, buildSelectorTestId } from '~/utilities/transfer-id';
+import { isNewRow, newTempId, resolveTransferId, buildButtonTestId, buildTableGridTestId, buildSelectorTestId } from '~/utilities/transfer-id';
+import { TableTestIdProvider, TestIdRow, TestIdCell, TestIdFilterPanel, TestIdLoadingOverlay } from './TableTestIdSlots';
 import { MdiIcon } from '~/components/MdiIcon';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -182,25 +178,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
 
   const [isInternalLoading, setIsInternalLoading] = useState<boolean>(false);
   const [data, setData] = useState<GridRowModel<T>[]>(dataProp);
-  const TestIdRow = useMemo(() => memo((rowProps: GridRowProps) => (
-    <GridRow {...rowProps} data-testid={buildRowTestId(tableTestId, rowProps.row, rowProps.index)} />
-  )), [tableTestId]);
-  const TestIdCell = useMemo(() => memo((cellProps: GridCellProps) => (
-    <GridCell {...cellProps} data-testid={buildCellTestId(tableTestId, cellProps.row, cellProps.column.field, data.indexOf(cellProps.row as T))} />
-  )), [data, tableTestId]);
-  const TestIdFilterPanel = useMemo(() => memo((panelProps: ComponentProps<typeof GridFilterPanel>) => (
-    <div data-testid={buildFilterPanelTestId(tableTestId)}>
-      <GridFilterPanel
-        {...panelProps}
-        filterFormProps={ {
-          ...panelProps.filterFormProps,
-          columnInputProps: { ...panelProps.filterFormProps?.columnInputProps, 'data-testid': buildFilterPanelColumnInputTestId(tableTestId) },
-          operatorInputProps: { ...panelProps.filterFormProps?.operatorInputProps, 'data-testid': buildFilterPanelOperatorInputTestId(tableTestId) },
-          valueInputProps: { ...panelProps.filterFormProps?.valueInputProps, 'data-testid': buildFilterPanelValueInputTestId(tableTestId) },
-        } }
-      />
-    </div>
-  )), [tableTestId]);
+
   const [selectionModel, setSelectionModel] = useState<GridRowSelectionModel>(createEmptySelectionModel());
   const [sortModel, setSortModel] = useState<GridSortModel>(getItemParsedWithDefault(sortModelKey, defaultSortParamsForTable));
   const [filterModel, setFilterModel] = useState<GridFilterModel>(getItemParsedWithDefault(filterModelKey, { items: [] }));
@@ -525,6 +503,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
         onFiltersChange={handleFiltersChange}
       >
       </FixedTableFilters>
+      <TableTestIdProvider tableTestId={tableTestId} data={data}>
       <StripedDataGrid
         data-testid={buildTableGridTestId(tableTestId)}
         apiRef={apiRef as unknown as any}
@@ -555,7 +534,6 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
           filterPanel: {
             logicOperators: [GridLogicOperator.And],
           },
-          loadingOverlay: { 'data-testid': buildTableLoadingTestId(tableTestId) } as any,
         } }
         getRowId={getRowIdentifier}
         loading={isLoading}
@@ -603,6 +581,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
           row: TestIdRow,
           cell: TestIdCell,
           filterPanel: TestIdFilterPanel,
+          loadingOverlay: TestIdLoadingOverlay,
           toolbar: () => (
             <GridToolbarContainer sx={ { justifyContent: 'flex-start' } }>
               {
@@ -699,6 +678,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
           ),
         } }
       />
+      </TableTestIdProvider>
       {{> actor/src/fragments/table/error-feedback.fragment.hbs }}
       {{# if (stringValueIsTrue useTableRowHighlighting) }}
       <RowHighlightLegend rowStylings={rowStylings} />
