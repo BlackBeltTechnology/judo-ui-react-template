@@ -51,6 +51,7 @@ import type { ViewMatter, ViewMatterStored } from '~/services/data-api/model/Vie
 import type { ViewStar, ViewStarStored } from '~/services/data-api/model/ViewStar';
 import { isErrorOperationFault, useErrorHandler } from '~/utilities';
 import {
+  buildButtonGroupDropdownTestId,
   buildButtonTestId,
   buildCellTestId,
   buildFieldOptionTestId,
@@ -869,11 +870,18 @@ export default function ViewGalaxyView(props: ViewGalaxyViewProps) {
                                 <Box sx={{ display: 'flex', gap: 1 }}>
                                   <DropdownButton
                                     id="God/(esm/_zk8ooFyrEeylCdga_wJIBQ)/ButtonGroupVisualElement-button-group"
+                                    testId={buildButtonGroupDropdownTestId(
+                                      'God/(esm/_zk8ooFyrEeylCdga_wJIBQ)/ButtonGroupVisualElement',
+                                    )}
                                     disabled={isLoading || editMode}
                                     startIcon={<MdiIcon path="flare" />}
                                     menuItems={[
                                       {
                                         id: 'God/(esm/_5NwrQFyrEeylCdga_wJIBQ)/OperationFormVisualElement',
+                                        testId: buildButtonTestId(
+                                          'God/(esm/_5NwrQFyrEeylCdga_wJIBQ)/OperationFormVisualElement',
+                                          'openoperationinputform',
+                                        ),
                                         label: t('View.Galaxy.View.createDarkMatter', {
                                           defaultValue: 'Create Dark Matter',
                                         }) as string,
@@ -887,6 +895,10 @@ export default function ViewGalaxyView(props: ViewGalaxyViewProps) {
                                       },
                                       {
                                         id: 'God/(esm/_5Nx5YFyrEeylCdga_wJIBQ)/OperationFormVisualElement',
+                                        testId: buildButtonTestId(
+                                          'God/(esm/_5Nx5YFyrEeylCdga_wJIBQ)/OperationFormVisualElement',
+                                          'openoperationinputform',
+                                        ),
                                         label: t('View.Galaxy.View.createIntergalacticDust', {
                                           defaultValue: 'Create Intergalactic Dust',
                                         }) as string,
@@ -900,6 +912,10 @@ export default function ViewGalaxyView(props: ViewGalaxyViewProps) {
                                       },
                                       {
                                         id: 'God/(esm/_5Nx5YVyrEeylCdga_wJIBQ)/OperationFormVisualElement',
+                                        testId: buildButtonTestId(
+                                          'God/(esm/_5Nx5YVyrEeylCdga_wJIBQ)/OperationFormVisualElement',
+                                          'openoperationinputform',
+                                        ),
                                         label: t('View.Galaxy.View.createInterstellarMedium', {
                                           defaultValue: 'Create Interstellar Medium',
                                         }) as string,

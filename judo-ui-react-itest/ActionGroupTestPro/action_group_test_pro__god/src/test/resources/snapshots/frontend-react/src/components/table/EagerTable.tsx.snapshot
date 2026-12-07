@@ -32,6 +32,7 @@ import { ComponentProxy, useTrackService } from '@pandino/react-hooks';
 import { ElementType, MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
+import { useTablePaginationTestIds } from '~/components/CustomTablePagination';
 import { useConfirmDialog } from '~/components/dialog';
 import { MdiIcon } from '~/components/MdiIcon';
 import {
@@ -179,6 +180,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
   const [isInternalLoading, setIsInternalLoading] = useState<boolean>(false);
   const [data, setData] = useState<GridRowModel<T>[]>(dataProp);
 
+  const paginationTestIds = useTablePaginationTestIds(tableTestId);
   const [selectionModel, setSelectionModel] = useState<GridRowSelectionModel>(createEmptySelectionModel());
   const [sortModel, setSortModel] = useState<GridSortModel>(
     getItemParsedWithDefault(sortModelKey, defaultSortParamsForTable),
@@ -551,6 +553,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
             filterPanel: {
               logicOperators: [GridLogicOperator.And],
             },
+            basePagination: { material: paginationTestIds },
           }}
           getRowId={getRowIdentifier}
           loading={isLoading}
