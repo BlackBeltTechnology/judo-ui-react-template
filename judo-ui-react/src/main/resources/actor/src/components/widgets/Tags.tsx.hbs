@@ -12,6 +12,7 @@ import TextField from '@mui/material/TextField';
 import { debounce } from '@mui/material/utils';
 import clsx from 'clsx';
 import { type MouseEvent, type SyntheticEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MdiIcon } from '~/components/MdiIcon';
 import { debounceInputs } from '~/config/general';
 import { QueryCustomizer } from '~/services/data-api/common/QueryCustomizer';
@@ -82,7 +83,7 @@ export function Tags<P, T extends TransferIdSource>(props: TagsProps<P, T>) {
     onClearDialogsClick,
     onRefreshClick,
     clearTitle = 'Clear',
-    refreshTitle = 'Refresh',
+    refreshTitle,
     clearIcon = 'close',
     additionalMaskAttributes = [],
     limitOptions = 10,
@@ -91,6 +92,7 @@ export function Tags<P, T extends TransferIdSource>(props: TagsProps<P, T>) {
     onAsyncLoad,
     annotations = [],
   } = props;
+  const { t } = useTranslation();
   const [options, setOptions] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(isOwnerLoading);
   const [values, setValues] = useState<T[]>((ownerData[name] as T[]) ?? []);
@@ -319,7 +321,7 @@ export function Tags<P, T extends TransferIdSource>(props: TagsProps<P, T>) {
                 >
                   {loading ? <CircularProgress color="inherit" size="1rem" className="TagsLoading" /> : null}
                   {onRefreshClick ? (
-                    <IconButton data-testid={buildFieldButtonTestId(id, 'refresh')} disabled={disabled} onClick={onRefreshClick} title={refreshTitle}>
+                    <IconButton data-testid={buildFieldButtonTestId(id, 'refresh')} disabled={disabled} onClick={onRefreshClick} title={refreshTitle ?? t('judo.action.refresh', { defaultValue: 'Refresh' })}>
                       <MdiIcon path="refresh" />
                     </IconButton>
                   ) : null}
