@@ -48,7 +48,7 @@ export interface Filter {
 export interface FilterDialogProps {
   id: string;
   /** Source ID of the owning table; the canonical filter selector prefix. */
-  tableTestId: string;
+  tableTestId?: string;
   filters?: Filter[];
   filterOptions: FilterOption[];
   resolve: (value: any) => void;
@@ -58,29 +58,40 @@ export interface FilterDialogProps {
 
 export interface FilterOperatorProps {
   id: string;
-  tableTestId: string;
+  tableTestId?: string;
   /** Position of the owning filter row; scopes the canonical `::row::<n>` roles. */
-  index: number;
+  index?: number;
+  /** @deprecated Not read any more; the operator id is built from `tableTestId` and `index`. */
+  operatorId?: string;
+  /** @deprecated Not read any more; the value id is built from `tableTestId` and `index`. */
+  valueId?: string;
   filter: Filter;
   setFilterOperator: (filter: Filter, newOperator: Operation) => void;
 }
 
 export interface FilterInputProps {
   id: string;
-  tableTestId: string;
+  tableTestId?: string;
   /** Position of the owning filter row; scopes the canonical `::row::<n>` roles. */
-  index: number;
+  index?: number;
+  /** @deprecated Not read any more; the operator id is built from `tableTestId` and `index`. */
+  operatorId?: string;
+  /** @deprecated Not read any more; the value id is built from `tableTestId` and `index`. */
+  valueId?: string;
   filter: Filter;
   setFilterValue: (filter: Filter, newValue: any) => void;
 }
 
 export interface FilterProps {
   id: string;
-  tableTestId: string;
+  tableTestId?: string;
   /** Position of this filter row; scopes the canonical `::row::<n>` roles. */
-  index: number;
+  index?: number;
   filter: Filter;
   closeHandler: (filter: Filter) => void;
   setFilterValue: (filter: Filter, newValue: any) => void;
   setFilterOperator: (filter: Filter, newOperator: Operation) => void;
 }
+
+/** Filter row props as the built-in filter dialog renders them: the row position is always known. */
+export type IndexedFilterProps<P extends { index?: number }> = P & { index: number };

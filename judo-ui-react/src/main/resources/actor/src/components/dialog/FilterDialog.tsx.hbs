@@ -28,6 +28,7 @@ import type {
   FilterInputProps,
   FilterOperatorProps,
   FilterProps,
+  IndexedFilterProps,
   Operation,
 } from '../../components-api';
 import { FilterType } from '../../components-api';
@@ -38,7 +39,7 @@ import { TrinaryLogicCombobox } from '../widgets/TrinaryLogicCombobox';
 import { MdiIcon } from '../MdiIcon';
 import { buildDialogTestId, buildDialogRoleTestId, buildFieldTestId, buildFilterPanelTestId, buildFilterPanelColumnInputTestId, buildFilterPanelOperatorInputTestId, buildFilterPanelOperatorOptionTestId, buildFilterPanelRowTestId, buildFilterPanelValueInputTestId } from '~/utilities/transfer-id';
 
-const FilterOperator = ({ id, tableTestId, index, filter, setFilterOperator }: FilterOperatorProps) => {
+const FilterOperator = ({ id, tableTestId, index, filter, setFilterOperator }: IndexedFilterProps<FilterOperatorProps>) => {
   const { t } = useTranslation();
 
   const onChangeHandler = (event: ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => {
@@ -68,7 +69,7 @@ const FilterOperator = ({ id, tableTestId, index, filter, setFilterOperator }: F
   );
 };
 
-const FilterInput = ({ id, tableTestId, index, filter, setFilterValue }: FilterInputProps) => {
+const FilterInput = ({ id, tableTestId, index, filter, setFilterValue }: IndexedFilterProps<FilterInputProps>) => {
   if (filter.filterOption.filterType === FilterType.enumeration && !exists(filter.filterOption.enumValues)) {
     throw new Error(`Missing enumValues from FilterOptions of "${filter.filterOption.attributeName}"`);
   }
@@ -228,7 +229,7 @@ const FilterInput = ({ id, tableTestId, index, filter, setFilterValue }: FilterI
   );
 };
 
-const FilterRow = ({ id, tableTestId, index, filter, closeHandler, setFilterOperator, setFilterValue }: FilterProps) => {
+const FilterRow = ({ id, tableTestId, index, filter, closeHandler, setFilterOperator, setFilterValue }: IndexedFilterProps<FilterProps>) => {
   return (
     <Grid container spacing={2} alignItems={'center'} data-testid={buildFilterPanelRowTestId(tableTestId, index)}>
       <Grid size={4}>
