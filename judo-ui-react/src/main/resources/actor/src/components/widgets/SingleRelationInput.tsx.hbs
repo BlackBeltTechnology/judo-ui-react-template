@@ -24,7 +24,7 @@ import { debounceInputs } from '~/config';
 import { exists } from '../../utilities';
 import { SingleRelationInputButtonProps } from '../../utilities/application';
 import { MdiIcon } from '../MdiIcon';
-import { buildFieldTestId } from '~/utilities/transfer-id';
+import { buildFieldTestId, buildFieldButtonTestId } from '~/utilities/transfer-id';
 import { useAutocompleteHintPaper } from './AutocompleteNoResultsHint';
 
 interface SingleRelationInputProps<T> {
@@ -239,7 +239,7 @@ export const SingleRelationInput: FC<SingleRelationInputProps<any>> = <T,>({
                       { relationActionButtons
                         .map((buttonProp) => (
                           <IconButton
-                            data-testid={buildFieldTestId(id, `button::${buttonProp.name}`)}
+                            data-testid={buildFieldButtonTestId(id, buttonProp.name)}
                             className={buttonProp.className}
                             disabled={buttonProp.disabled}
                             onClick={(event: any) => {
@@ -297,7 +297,7 @@ export const SingleRelationInput: FC<SingleRelationInputProps<any>> = <T,>({
                   .filter(a => !a.dropDownButtonIsVisible || a.dropDownButtonIsVisible(value))
                   .map((buttonProp) => (
                     <MenuItem
-                      data-testid={buildFieldTestId(id, `button::${buttonProp.name}`)}
+                      data-testid={buildFieldButtonTestId(id, buttonProp.name)}
                       className={buttonProp.className}
                       disabled={buttonProp.disabled}
                       onClick={(event: any) => {

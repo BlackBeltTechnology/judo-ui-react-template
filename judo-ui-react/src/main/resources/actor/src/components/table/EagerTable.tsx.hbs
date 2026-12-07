@@ -59,7 +59,7 @@ import {
 from '~/utilities';
 import type { TableRowAction, FiltersSerializer, DialogResultReason{{# if isMUILicensePlanPro }}, PersistedColumnInfo{{/ if }} } from '~/utilities';
 import type { QueryCustomizer } from '~/services/data-api/common/QueryCustomizer';
-import { isNewRow, newTempId, resolveTransferId, buildFieldTestId, buildButtonTestId, buildTableTestId, buildRowTestId, buildCellTestId, buildFilterPanelTestId, buildFilterPanelColumnInputTestId, buildFilterPanelOperatorInputTestId, buildFilterPanelValueInputTestId } from '~/utilities/transfer-id';
+import { isNewRow, newTempId, resolveTransferId, buildButtonTestId, buildTableTestId, buildTableGridTestId, buildTableLoadingTestId, buildRowTestId, buildCellTestId, buildFilterPanelTestId, buildFilterPanelColumnInputTestId, buildFilterPanelOperatorInputTestId, buildFilterPanelValueInputTestId, buildSelectorTestId } from '~/utilities/transfer-id';
 import { MdiIcon } from '~/components/MdiIcon';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -255,7 +255,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
       icon: <MdiIcon path="pencil" />,
       isCRUD: true,
       isEditAction: true,
-      hidden: (row: any) => rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit || !editable || row.__updateable === false,
+      hidden: (row: TStored) => rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit || !editable || row.__updateable === false,
       disabled: () => false,
       tooltip: t('judo.action.edit', { defaultValue: 'Edit' }),
       action: async (rowData: TStored) => {
@@ -268,7 +268,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
       icon: <MdiIcon path="content-save" />,
       isCRUD: true,
       isEditAction: true,
-      hidden: (row: any) => !(rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit),
+      hidden: (row: TStored) => !(rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit),
       disabled: () => false,
       tooltip: t('judo.action.save', { defaultValue: 'Save' }),
       action: async (rowData: TStored) => {
@@ -281,7 +281,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
       icon: <MdiIcon path="undo" />,
       isCRUD: true,
       isEditAction: true,
-      hidden: (row: any) => !(rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit),
+      hidden: (row: TStored) => !(rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit),
       disabled: () => false,
       tooltip: t('judo.action.undo', { defaultValue: 'Undo / Cancel' }),
       action: async (rowData: TStored) => {
@@ -468,7 +468,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
   {{/ if }}
 
   async function filterAction(id: string, tableId: string) {
-    const filterResults = await actions[calculateActionName(relationName, 'filterAction')]!(id, tableId, filterOptions, filterModel, filters);
+    const filterResults = await actions[calculateActionName(relationName, 'filterAction')]!(id, filterOptions, filterModel, filters, tableId);
   {{# if isUseInlineColumnFilters }}
     if (filterResults.model) {
       handleFilterModelChange({
@@ -490,7 +490,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
       return newRow;
     } catch(error) {
       // we need to reject with the identifier in order for MUI to be able to detect which row should be kept in edit mode
-      return Promise.reject(new Error(resolveTransferId(newRow as any)));
+      return Promise.reject(new Error(resolveTransferId(newRow)));
     }
   }, [applyRowEdit]);
 
@@ -526,7 +526,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
       >
       </FixedTableFilters>
       <StripedDataGrid
-        data-testid={`${buildTableTestId(tableTestId)}::grid`}
+        data-testid={buildTableGridTestId(tableTestId)}
         apiRef={apiRef as unknown as any}
         { ...baseTableConfig }
         showToolbar
@@ -555,7 +555,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
           filterPanel: {
             logicOperators: [GridLogicOperator.And],
           },
-          loadingOverlay: { 'data-testid': `${buildTableTestId(tableTestId)}::loading` } as any,
+          loadingOverlay: { 'data-testid': buildTableLoadingTestId(tableTestId) } as any,
         } }
         getRowId={getRowIdentifier}
         loading={isLoading}
@@ -610,7 +610,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
                   <Tooltip title={toolBarAction.tooltip} key={toolBarAction.id}>
                     <span>
                       <Button
-                        data-testid={isSelectorTable && toolBarAction.actionType === 'opencreateform' ? buildFieldTestId(tableTestId, 'selector::create') : buildButtonTestId(toolBarAction.id, toolBarAction.actionType)}
+                        data-testid={isSelectorTable && toolBarAction.actionType === 'opencreateform' ? buildSelectorTestId(tableTestId, 'create') : buildButtonTestId(toolBarAction.id, toolBarAction.actionType)}
                         startIcon={<MdiIcon path={toolBarAction.startIcon ? toolBarAction.startIcon : ''} />}
                         variant={toolBarAction.variant}
                         onClick={async () => {

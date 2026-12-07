@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
   ROW_ACTION_ROLE_OVERFLOW,
+  resolveTransferId,
+  isNewRow,
+  buildFieldButtonTestId,
+  buildFieldOptionTestId,
+  buildFieldTestId,
+  buildFieldMenuItemTestId,
+  buildSelectorTestId,
+  buildProfileTestId,
+  buildTableGridTestId,
+  buildTableLoadingTestId,
+  buildCellButtonTestId,
+  buildFilterPanelColumnOptionTestId,
+  buildFilterPanelRoleTestId,
+  buildFilterPanelRowRemoveTestId,
+
   buildCellTestId,
   buildFilterPanelColumnInputTestId,
   buildFilterPanelOperatorInputTestId,
@@ -15,7 +30,7 @@ import {
 } from './transfer-id';
 
 const table = 'Galaxies';
-const row = { __identifier: 'sid-1' };
+const row: import('./transfer-id').TransferIdSource = { __identifier: 'sid-1' };
 
 describe('buildRowActionTestId', () => {
   it('emits the canonical row-scoped action grammar', () => {
@@ -79,5 +94,35 @@ describe('buildSelectionCellTestId', () => {
 
   it('threads the positional index through', () => {
     expect(buildSelectionCellTestId(table, {}, 7)).toBe(buildCellTestId(table, {}, '__check__', 7));
+  });
+});
+
+describe('named control builders', () => {
+  it('preserves every existing control id', () => {
+    expect(buildFieldButtonTestId('field', 'clear-all')).toBe('field::field::button::clear-all');
+    expect(buildFieldOptionTestId('field', 'true')).toBe('field::field::option::true');
+    expect(buildFieldOptionTestId('f', null)).toBe(buildFieldTestId('f', 'option::null'));
+    expect(buildFieldMenuItemTestId('field', 'item')).toBe('field::field::menu::item::item');
+    expect(buildSelectorTestId('field')).toBe('field::field::selector');
+    expect(buildSelectorTestId('field', 'confirm')).toBe('field::field::selector::confirm');
+    expect(buildProfileTestId('bottom')).toBe('bottom-profile');
+    expect(buildProfileTestId('drawer')).toBe('drawer-profile');
+    expect(buildTableGridTestId(table)).toBe('table::Galaxies::grid');
+    expect(buildTableLoadingTestId(table)).toBe('table::Galaxies::loading');
+    expect(buildCellButtonTestId(table, row, 'name', 'download')).toBe('table::Galaxies::row::sid-1::cell::name::button::download');
+    expect(buildFilterPanelColumnOptionTestId(table, 'name')).toBe('table::Galaxies::filter-panel::column::name');
+    expect(buildFilterPanelRoleTestId(table, 'confirm')).toBe('table::Galaxies::filter-panel::confirm');
+    expect(buildFilterPanelRowRemoveTestId(table, 2)).toBe('table::Galaxies::filter-panel::row::2::remove');
+  });
+});
+
+describe('transfer input guards', () => {
+  it('accepts typed rows and rejects absent or primitive inputs without casts', () => {
+    expect(resolveTransferId(row)).toBe('sid-1');
+    expect(resolveTransferId(null, 2)).toBe('idx-2');
+    expect(resolveTransferId(42, 2)).toBe('idx-2');
+    expect(resolveTransferId('row')).toBe('idx-undefined');
+    expect(isNewRow(null)).toBe(false);
+    expect(isNewRow(row)).toBe(false);
   });
 });

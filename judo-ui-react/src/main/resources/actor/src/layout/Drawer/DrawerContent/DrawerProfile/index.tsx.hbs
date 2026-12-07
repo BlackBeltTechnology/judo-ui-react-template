@@ -36,6 +36,7 @@ import { ProfilePopup } from '~/layout/ProfilePopup';
 {{/ if }}
 
 
+import { buildProfileTestId } from '~/utilities/transfer-id';
 import { useLayoutHelper } from '~/utilities/layout-helper';
 
 export const DrawerProfile = () => {
@@ -217,7 +218,7 @@ export const DrawerProfile = () => {
         </Grid>
       )}
       <Popover
-        data-testid="drawer-profile"
+        data-testid={buildProfileTestId('drawer')}
         open={open}
         anchorEl={anchorRef.current}
         anchorOrigin={ {

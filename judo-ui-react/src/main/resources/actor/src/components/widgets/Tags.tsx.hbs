@@ -17,7 +17,7 @@ import { debounceInputs } from '~/config/general';
 import { QueryCustomizer } from '~/services/data-api/common/QueryCustomizer';
 import { StringOperation } from '~/services/data-api/model/StringOperation';
 import { fileHandling } from '~/utilities/file-handling';
-import { resolveTransferId, buildFieldTestId, buildRowTestId } from '~/utilities/transfer-id';
+import { type TransferIdSource, resolveTransferId, buildFieldTestId, buildRowTestId, buildFieldButtonTestId, buildRowActionTestId } from '~/utilities/transfer-id';
 import { useAutocompleteHintPaper } from './AutocompleteNoResultsHint';
 
 export interface TagsProps<P, T> {
@@ -57,7 +57,7 @@ export interface TagsProps<P, T> {
 /**
  * Experimental Tags component to serve as an alternative to aggregation->association collections.
  */
-export function Tags<P, T>(props: TagsProps<P, T>) {
+export function Tags<P, T extends TransferIdSource>(props: TagsProps<P, T>) {
   const {
     id,
     label,
@@ -148,10 +148,10 @@ export function Tags<P, T>(props: TagsProps<P, T>) {
     (event: SyntheticEvent, value: (string | any)[], reason: string) => {
       if (typeof onValueChange === 'function') {
         const added = value.filter(
-          (v) => !values.some((vv) => resolveTransferId(vv as any) === resolveTransferId(v as any)),
+          (v) => !values.some((vv) => resolveTransferId(vv) === resolveTransferId(v)),
         );
         const removed = values.filter(
-          (v) => !value.some((vv) => resolveTransferId(vv as any) === resolveTransferId(v as any)),
+          (v) => !value.some((vv) => resolveTransferId(vv) === resolveTransferId(v)),
         );
         onValueChange(value as any, added, removed);
       }
@@ -213,9 +213,9 @@ export function Tags<P, T>(props: TagsProps<P, T>) {
       loading={loading}
       value={values}
       disableClearable={true}
-      getOptionKey={(option) => resolveTransferId(option as any)}
+      getOptionKey={(option) => resolveTransferId(option)}
       getOptionLabel={(option) => option[autoCompleteAttribute] ?? ''}
-      isOptionEqualToValue={(option, value) => resolveTransferId(option as any) === resolveTransferId(value as any)}
+      isOptionEqualToValue={(option, value) => resolveTransferId(option) === resolveTransferId(value)}
       onOpen={ onAutoCompleteSearch ? () => {
         setOptions([]); // always start with a clean slate
         handleSearch('');
@@ -229,7 +229,7 @@ export function Tags<P, T>(props: TagsProps<P, T>) {
           if (isBinary) {
             if (! readOnly) {
               deleteButton = (<Button
-                data-testid={buildFieldTestId(id, 'button::delete')}
+                data-testid={buildFieldButtonTestId(id, 'delete')}
                 onClick={(event: any) => {
                   event.preventDefault();
                   event.stopPropagation();
@@ -245,7 +245,7 @@ export function Tags<P, T>(props: TagsProps<P, T>) {
             return (
               <ButtonGroup key={key} size="small" variant="outlined" sx={ { marginRight: 1} }>
                 <Button
-                  data-testid={buildFieldTestId(id, 'button::open-dialog')}
+                  data-testid={buildFieldButtonTestId(id, 'open-dialog')}
                   startIcon={<MdiIcon path="file-document-outline" mimeType={ { type: '*', subType: '*' } } />}
                   onClick={(event: any) => {
                     event.preventDefault();
@@ -259,7 +259,7 @@ export function Tags<P, T>(props: TagsProps<P, T>) {
                   {extractFileNameFromToken(option[autoCompleteAttribute])}
                 </Button>
                 <Button
-                  data-testid={buildFieldTestId(id, 'button::view')}
+                  data-testid={buildFieldButtonTestId(id, 'view')}
                   onClick={(event: any) => {
                     event.preventDefault();
                     event.stopPropagation();
@@ -269,7 +269,7 @@ export function Tags<P, T>(props: TagsProps<P, T>) {
                   <MdiIcon path="eye" sx={ { mr: 0.5 } } />
                 </Button>
                 <Button
-                  data-testid={buildFieldTestId(id, 'button::download')}
+                  data-testid={buildFieldButtonTestId(id, 'download')}
                   onClick={(event: any) => {
                     event.preventDefault();
                     event.stopPropagation();
@@ -285,7 +285,7 @@ export function Tags<P, T>(props: TagsProps<P, T>) {
             return (<Chip
 	            key={key}
 	            data-testid={buildRowTestId(id, option)}
-	            deleteIcon={<MdiIcon path="close" testId={buildRowTestId(id, option) + '::action::remove'} />}
+	            deleteIcon={<MdiIcon path="close" testId={buildRowActionTestId(id, option, 'remove')} />}
 	            label={option[autoCompleteAttribute]}
 	            {...rest}
 	            sx={ { cursor: (typeof onItemClick === 'function' && !editMode) ? 'pointer' : undefined } }
@@ -319,22 +319,22 @@ export function Tags<P, T>(props: TagsProps<P, T>) {
                 >
                   {loading ? <CircularProgress color="inherit" size="1rem" className="TagsLoading" /> : null}
                   {onRefreshClick ? (
-                    <IconButton data-testid={buildFieldTestId(id, 'button::refresh')} disabled={disabled} onClick={onRefreshClick} title={refreshTitle}>
+                    <IconButton data-testid={buildFieldButtonTestId(id, 'refresh')} disabled={disabled} onClick={onRefreshClick} title={refreshTitle}>
                       <MdiIcon path="refresh" />
                     </IconButton>
                   ) : null}
                   {!readOnly && onClearDialogsClick ? (
-                    <IconButton data-testid={buildFieldTestId(id, 'button::clear')} disabled={disabled} onClick={onClearDialogsClick} title={clearTitle}>
+                    <IconButton data-testid={buildFieldButtonTestId(id, 'clear')} disabled={disabled} onClick={onClearDialogsClick} title={clearTitle}>
                       <MdiIcon path={clearIcon} />
                     </IconButton>
                   ) : null}
                   {!readOnly && onCreateDialogsClick ? (
-                    <IconButton data-testid={buildFieldTestId(id, 'button::create')} disabled={disabled} onClick={onCreateDialogsClick} title={createDialogTitle}>
+                    <IconButton data-testid={buildFieldButtonTestId(id, 'create')} disabled={disabled} onClick={onCreateDialogsClick} title={createDialogTitle}>
                       <MdiIcon path={createDialogIcon} />
                     </IconButton>
                   ) : null}
                   {!readOnly && onSearchDialogsClick ? (
-                    <IconButton data-testid={buildFieldTestId(id, 'button::set')} disabled={disabled} onClick={onSearchDialogsClick} title={searchDialogTitle}>
+                    <IconButton data-testid={buildFieldButtonTestId(id, 'set')} disabled={disabled} onClick={onSearchDialogsClick} title={searchDialogTitle}>
                       <MdiIcon path={searchDialogIcon} />
                     </IconButton>
                   ) : null}

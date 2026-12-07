@@ -63,7 +63,7 @@ import {
 import type { TableRowAction, FiltersSerializer, DialogResultReason{{# if isMUILicensePlanPro }}, PersistedColumnInfo{{/ if }} } from '~/utilities';
 import type { JudoStored } from '~/services/data-api/common/JudoStored';
 import type { QueryCustomizer } from '~/services/data-api/common/QueryCustomizer';
-import { isNewRow, newTempId, resolveTransferId, buildFieldTestId, buildButtonTestId, buildTableTestId, buildRowTestId, buildCellTestId, buildFilterPanelTestId, buildFilterPanelColumnInputTestId, buildFilterPanelOperatorInputTestId, buildFilterPanelValueInputTestId } from '~/utilities/transfer-id';
+import { isNewRow, newTempId, resolveTransferId, buildButtonTestId, buildTableTestId, buildTableGridTestId, buildTableLoadingTestId, buildRowTestId, buildCellTestId, buildFilterPanelTestId, buildFilterPanelColumnInputTestId, buildFilterPanelOperatorInputTestId, buildFilterPanelValueInputTestId, buildSelectorTestId } from '~/utilities/transfer-id';
 import { CustomTablePagination } from '~/components';
 import { MdiIcon } from '~/components/MdiIcon';
 import Box from '@mui/material/Box';
@@ -286,7 +286,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
       icon: <MdiIcon path="pencil" />,
       isCRUD: true,
       isEditAction: true,
-      hidden: (row: any) => rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit || !editable || row.__updateable === false,
+      hidden: (row: TStored) => rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit || !editable || row.__updateable === false,
       disabled: () => false,
       tooltip: t('judo.action.edit', { defaultValue: 'Edit' }),
       action: async (rowData: TStored) => {
@@ -299,7 +299,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
       icon: <MdiIcon path="content-save" />,
       isCRUD: true,
       isEditAction: true,
-      hidden: (row: any) => !(rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit),
+      hidden: (row: TStored) => !(rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit),
       disabled: () => false,
       tooltip: t('judo.action.save', { defaultValue: 'Save' }),
       action: async (rowData: TStored) => {
@@ -312,7 +312,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
       icon: <MdiIcon path="undo" />,
       isCRUD: true,
       isEditAction: true,
-      hidden: (row: any) => !(rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit),
+      hidden: (row: TStored) => !(rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit),
       disabled: () => false,
       tooltip: t('judo.action.undo', { defaultValue: 'Undo / Cancel' }),
       action: async (rowData: TStored) => {
@@ -495,7 +495,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         if (newSelectionArray.length > currentSelectionArray.length) {
           const diff = newSelectionArray.length - currentSelectionArray.length;
           const newItemsId = newSelectionArray.slice(diff * -1);
-          const newItems: TStored[] = data.filter((value) => newItemsId.indexOf(resolveTransferId(value as any) as GridRowId) !== -1) as TStored[];
+          const newItems: TStored[] = data.filter((value) => newItemsId.indexOf(resolveTransferId(value) as GridRowId) !== -1) as TStored[];
           if (setSelectionDiff !== undefined) {
             setSelectionDiff((prevSelectedItems: TStored[]) => {
               if (!Array.isArray(prevSelectedItems)) return [];
@@ -510,7 +510,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
           if (setSelectionDiff !== undefined) {
             setSelectionDiff((prevSelectedItems: TStored[]) => {
               if (!Array.isArray(prevSelectedItems)) return [];
-                return [...prevSelectedItems.filter((value) => removedItemsId.indexOf(resolveTransferId(value as any) as GridRowId) === -1)];
+                return [...prevSelectedItems.filter((value) => removedItemsId.indexOf(resolveTransferId(value) as GridRowId) === -1)];
               }
             );
           }
@@ -529,7 +529,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
 
         setSelectionModel(arrayToSelectionModel([lastId]));
         if (setSelectionDiff !== undefined) {
-          setSelectionDiff([(data as TStored[]).find((value) => resolveTransferId(value as any) === lastId)!]);
+          setSelectionDiff([(data as TStored[]).find((value) => resolveTransferId(value) === lastId)!]);
         }
       }
     };
@@ -625,7 +625,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
   };
 
   async function filterAction(id: string, tableId: string) {
-    const filterResults = await actions[calculateActionName(relationName, 'filterAction')]!(id, tableId, filterOptions, filterModel, filters);
+    const filterResults = await actions[calculateActionName(relationName, 'filterAction')]!(id, filterOptions, filterModel, filters, tableId);
     {{# if isUseInlineColumnFilters }}
       if (filterResults.model) {
         handleFilterModelChange({
@@ -647,7 +647,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
       return newRow;
     } catch(error) {
       // we need to reject with the identifier in order for MUI to be able to detect which row should be kept in edit mode
-      return Promise.reject(new Error(resolveTransferId(newRow as any)));
+      return Promise.reject(new Error(resolveTransferId(newRow)));
     }
   }, [applyRowEdit]);
 
@@ -682,7 +682,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
       >
       </FixedTableFilters>
       <StripedDataGrid
-        data-testid={`${buildTableTestId(tableTestId)}::grid`}
+        data-testid={buildTableGridTestId(tableTestId)}
         apiRef={apiRef as unknown as any}
         { ...baseTableConfig }
         showToolbar
@@ -711,7 +711,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
           filterPanel: {
             logicOperators: [GridLogicOperator.And],
           },
-          loadingOverlay: { 'data-testid': `${buildTableTestId(tableTestId)}::loading` } as any,
+          loadingOverlay: { 'data-testid': buildTableLoadingTestId(tableTestId) } as any,
         } }
         getRowId={getRowIdentifier}
         loading={isLoading}
@@ -772,7 +772,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
                 <Tooltip title={toolBarAction.tooltip} key={toolBarAction.id}>
                     <span>
                       <Button
-                        data-testid={containerIsSelector && toolBarAction.actionType === 'opencreateform' ? buildFieldTestId(tableTestId, 'selector::create') : buildButtonTestId(toolBarAction.id, toolBarAction.actionType)}
+                        data-testid={containerIsSelector && toolBarAction.actionType === 'opencreateform' ? buildSelectorTestId(tableTestId, 'create') : buildButtonTestId(toolBarAction.id, toolBarAction.actionType)}
                         startIcon={<MdiIcon path={toolBarAction.startIcon ? toolBarAction.startIcon : ''} />}
                         variant={toolBarAction.variant}
                         onClick={async () => {

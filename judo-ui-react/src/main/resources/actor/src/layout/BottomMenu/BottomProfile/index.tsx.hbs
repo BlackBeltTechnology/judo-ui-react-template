@@ -16,6 +16,7 @@ import { useJudoNavigation } from '~/components';
 import { DRAWER_WIDTH, MINI_DRAWER_WIDTH, ThemeMode } from '~/config';
 import { useConfig, useHeroProps } from '~/hooks';
 import { ProfilePopup } from '~/layout/ProfilePopup';
+import { buildProfileTestId } from '~/utilities/transfer-id';
 import { useLayoutHelper } from '~/utilities/layout-helper';
 
 {{# if application.authentication }}
@@ -132,7 +133,7 @@ export const BottomProfile = () => {
         <Grid></Grid>
       </Grid>
       <Popover
-        data-testid="bottom-profile"
+        data-testid={buildProfileTestId('bottom')}
         open={open}
         anchorEl={anchorRef.current}
         anchorOrigin={ {

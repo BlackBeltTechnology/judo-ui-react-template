@@ -37,7 +37,7 @@ const ActionColumnButtonGroup = ({ touchRippleRef, children, ...props }: any) =>
   );
 };
 
-const getRowActionTestId = (tableId: string, row: any, action: TableRowAction<any, any>): string => {
+const getRowActionTestId = (tableId: string, row: unknown, action: Pick<TableRowAction<never, never>, 'testId' | 'id' | 'actionType'>): string => {
   const role = action.testId;
   return role && role !== 'unknown'
     ? buildRowActionTestId(tableId, row, role)

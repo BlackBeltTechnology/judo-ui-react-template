@@ -27,20 +27,20 @@ export interface TransferIdSource {
  *
  *   __signedIdentifier ?? __identifier ?? __tempId ?? id ?? `idx-${index}`
  */
-export function resolveTransferId(row: TransferIdSource | undefined | null, index?: number): string {
-  if (!row) {
+export function resolveTransferId(row: unknown, index?: number): string {
+  if (typeof row !== 'object' || row === null) {
     return typeof index === 'number' ? `idx-${index}` : 'idx-undefined';
   }
-  if (typeof row.__signedIdentifier === 'string' && row.__signedIdentifier.length > 0) {
+  if ('__signedIdentifier' in row && typeof row.__signedIdentifier === 'string' && row.__signedIdentifier.length > 0) {
     return row.__signedIdentifier;
   }
-  if (typeof row.__identifier === 'string' && row.__identifier.length > 0) {
+  if ('__identifier' in row && typeof row.__identifier === 'string' && row.__identifier.length > 0) {
     return row.__identifier;
   }
-  if (typeof row.__tempId === 'string' && row.__tempId.length > 0) {
+  if ('__tempId' in row && typeof row.__tempId === 'string' && row.__tempId.length > 0) {
     return row.__tempId;
   }
-  if (row.id !== undefined && row.id !== null && `${row.id}`.length > 0) {
+  if ('id' in row && row.id !== undefined && row.id !== null && `${row.id}`.length > 0) {
     return `${row.id}`;
   }
   return typeof index === 'number' ? `idx-${index}` : 'idx-undefined';
@@ -69,11 +69,11 @@ export function newTempId(): string {
  * (`judo-ui-typescript-rest-template/.../rest/serializer.ts.hbs`). Remove
  * this rung once Phase-1 stops emitting the prefix (follow-up JIRA).
  */
-export function isNewRow(row: TransferIdSource | undefined | null): boolean {
-  if (!row) return false;
-  if (row.__isNew === true) return true;
+export function isNewRow(row: unknown): boolean {
+  if (typeof row !== 'object' || row === null) return false;
+  if ('__isNew' in row && row.__isNew === true) return true;
   // TODO(JNG-6391 follow-up): remove after Phase-1 draft-seed is retired.
-  if (typeof row.__identifier === 'string' && row.__identifier.startsWith(draftIdentifierPrefix)) {
+  if ('__identifier' in row && typeof row.__identifier === 'string' && row.__identifier.startsWith(draftIdentifierPrefix)) {
     return true;
   }
   return false;
@@ -105,9 +105,47 @@ export function buildButtonTestId(buttonId: TestIdKey, actionType?: string): str
   return actionType ? `button::${key}::${actionType}` : `button::${key}`;
 }
 
+/** Build the `data-testid` of a button that belongs to a field. Runtime parity: `getFieldButtonTestId`. */
+export function buildFieldButtonTestId(fieldId: TestIdKey, role: string): string {
+  return buildFieldTestId(fieldId, `button::${role}`);
+}
+
+/** Build the `data-testid` of one option of a choice field. Runtime parity: `getEnumOptionTestId`. */
+export function buildFieldOptionTestId(fieldId: TestIdKey, value: string | null): string {
+  return buildFieldTestId(fieldId, `option::${value}`);
+}
+
+/** Build the `data-testid` of one item in a field's dropdown menu. */
+export function buildFieldMenuItemTestId(fieldId: TestIdKey, itemId: string): string {
+  return buildFieldTestId(fieldId, `menu::item::${itemId}`);
+}
+
+/**
+ * Build the `data-testid` of a selector dialog opened by a field, or of one of its parts.
+ * Role vocabulary: `title` | `cancel` | `confirm` | `create`.
+ */
+export function buildSelectorTestId(fieldId: TestIdKey, role?: string): string {
+  return buildFieldTestId(fieldId, role ? `selector::${role}` : 'selector');
+}
+
+/** Build the `data-testid` of the user profile menu, placed in the bottom bar or in the drawer. */
+export function buildProfileTestId(placement: 'bottom' | 'drawer'): string {
+  return `${placement}-profile`;
+}
+
 /** Build the outer `data-testid` for a table. */
 export function buildTableTestId(tableId: TestIdKey): string {
   return `table::${stringifyKey(tableId)}`;
+}
+
+/** Build the `data-testid` of the grid element of a table. Runtime parity: `getTableGridTestId`. */
+export function buildTableGridTestId(tableId: TestIdKey): string {
+  return `${buildTableTestId(tableId)}::grid`;
+}
+
+/** Build the `data-testid` of the loading overlay of a table. */
+export function buildTableLoadingTestId(tableId: TestIdKey): string {
+  return `${buildTableTestId(tableId)}::loading`;
 }
 
 /** Build the `data-testid` for a table's column header (the sort handle). */
@@ -116,18 +154,28 @@ export function buildColumnHeaderTestId(tableId: TestIdKey, columnName: string):
 }
 
 /** Build the `data-testid` for a specific row in a table. */
-export function buildRowTestId(tableId: TestIdKey, row: TransferIdSource | undefined | null, index?: number): string {
+export function buildRowTestId(tableId: TestIdKey, row: unknown, index?: number): string {
   return `table::${stringifyKey(tableId)}::row::${resolveTransferId(row, index)}`;
 }
 
 /** Build the `data-testid` for a specific cell in a table. */
 export function buildCellTestId(
   tableId: TestIdKey,
-  row: TransferIdSource | undefined | null,
+  row: unknown,
   columnName: string,
   index?: number,
 ): string {
   return `table::${stringifyKey(tableId)}::row::${resolveTransferId(row, index)}::cell::${columnName}`;
+}
+
+/** Build the `data-testid` of a button inside a table cell (e.g. `view` or `download` of a binary column). */
+export function buildCellButtonTestId(
+  tableId: TestIdKey,
+  row: unknown,
+  columnName: string,
+  role: string,
+): string {
+  return `${buildCellTestId(tableId, row, columnName)}::button::${role}`;
 }
 
 /**
@@ -156,7 +204,7 @@ export const ROW_ACTION_ROLE_CANCEL = 'cancel';
  */
 export function buildRowActionTestId(
   tableId: TestIdKey,
-  row: TransferIdSource | undefined | null,
+  row: unknown,
   role: string,
   index?: number,
 ): string {
@@ -169,7 +217,7 @@ export function buildRowActionTestId(
 /** Build the `data-testid` for the selection (checkbox) cell of a row. */
 export function buildSelectionCellTestId(
   tableId: TestIdKey,
-  row: TransferIdSource | undefined | null,
+  row: unknown,
   index?: number,
 ): string {
   // MUI's selection column always uses the `__check__` field name, so this is the ordinary cell id.
@@ -186,6 +234,19 @@ export function buildFilterPanelColumnInputTestId(tableId: TestIdKey): string {
   return `${buildFilterPanelTestId(tableId)}::column`;
 }
 
+/** Build the `data-testid` of the filter-panel column option for one modeled attribute. */
+export function buildFilterPanelColumnOptionTestId(tableId: TestIdKey, attributeName: string): string {
+  return `${buildFilterPanelColumnInputTestId(tableId)}::${attributeName}`;
+}
+
+/**
+ * Build the `data-testid` of a filter-panel control.
+ * Role vocabulary: `title` | `add` | `cancel` | `confirm`.
+ */
+export function buildFilterPanelRoleTestId(tableId: TestIdKey, role: 'title' | 'add' | 'cancel' | 'confirm'): string {
+  return `${buildFilterPanelTestId(tableId)}::${role}`;
+}
+
 /**
  * Build the `data-testid` for one filter row of the panel.
  *
@@ -196,6 +257,11 @@ export function buildFilterPanelColumnInputTestId(tableId: TestIdKey): string {
  */
 export function buildFilterPanelRowTestId(tableId: TestIdKey, index: number): string {
   return `${buildFilterPanelTestId(tableId)}::row::${index}`;
+}
+
+/** Build the `data-testid` of the remove button of one filter-panel row. */
+export function buildFilterPanelRowRemoveTestId(tableId: TestIdKey, index: number): string {
+  return `${buildFilterPanelRowTestId(tableId, index)}::remove`;
 }
 
 /**

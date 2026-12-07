@@ -37,7 +37,7 @@ import { mainContainerPadding } from '../../theme';
 import { DropdownButton } from '../DropdownButton';
 import { TrinaryLogicCombobox } from '../widgets/TrinaryLogicCombobox';
 import { MdiIcon } from '../MdiIcon';
-import { buildDialogTestId, buildDialogRoleTestId, buildFieldTestId, buildFilterPanelTestId, buildFilterPanelColumnInputTestId, buildFilterPanelOperatorInputTestId, buildFilterPanelOperatorOptionTestId, buildFilterPanelRowTestId, buildFilterPanelValueInputTestId } from '~/utilities/transfer-id';
+import { buildDialogTestId, buildDialogRoleTestId, buildFieldTestId, buildFieldButtonTestId, buildFilterPanelTestId, buildFilterPanelColumnInputTestId, buildFilterPanelColumnOptionTestId, buildFilterPanelRoleTestId, buildFilterPanelRowRemoveTestId, buildFilterPanelOperatorInputTestId, buildFilterPanelOperatorOptionTestId, buildFilterPanelRowTestId, buildFilterPanelValueInputTestId } from '~/utilities/transfer-id';
 
 const FilterOperator = ({ id, tableTestId, index, filter, setFilterOperator }: IndexedFilterProps<FilterOperatorProps>) => {
   const { t } = useTranslation();
@@ -81,9 +81,8 @@ const FilterInput = ({ id, tableTestId, index, filter, setFilterValue }: Indexed
 
   // The canonical `::value` role sits on the focusable input of the text-like
   // value editors (string, numeric, enumeration).
-  // ponytail: the date, dateTime, boolean and trinary editors do not accept
-  // `inputProps`; they need the role threaded through their own slot props.
-  // Add that when a spec has to filter on those types.
+  // The date, dateTime, boolean and trinary editors do not accept `inputProps`,
+  // so they carry no `::value` role yet.
 
   return (
     <>
@@ -240,7 +239,7 @@ const FilterRow = ({ id, tableTestId, index, filter, closeHandler, setFilterOper
       </Grid>
       <Grid size={1}>
         <IconButton
-          data-testid={`${buildFilterPanelRowTestId(tableTestId, index)}::remove`}
+          data-testid={buildFilterPanelRowRemoveTestId(tableTestId, index)}
           onClick={() => closeHandler(filter)}
         >
           <MdiIcon path="close" />
@@ -343,7 +342,7 @@ export const FilterDialog = ({ id, tableTestId, filters, filterOptions, resolve,
         },
       }}
     >
-      <DialogTitle data-testid={`${buildFilterPanelTestId(tableTestId)}::title`}>
+      <DialogTitle data-testid={buildFilterPanelRoleTestId(tableTestId, 'title')}>
         <Typography component="span" color="text.primary" variant="h5">
           { t('judo.modal.filter.label', { defaultValue: 'Filter' }) as string }
         </Typography>
@@ -366,7 +365,7 @@ export const FilterDialog = ({ id, tableTestId, filters, filterOptions, resolve,
               ))}
               <Grid container>
                 <DropdownButton
-                  testId={`${buildFilterPanelTestId(tableTestId)}::add`}
+                  testId={buildFilterPanelRoleTestId(tableTestId, 'add')}
                   menuTestId={buildFilterPanelColumnInputTestId(tableTestId)}
                   id={`${id}-dropdown`}
                   fullWidth={true}
@@ -376,7 +375,7 @@ export const FilterDialog = ({ id, tableTestId, filters, filterOptions, resolve,
                       id: filterOption.id,
                       // Canonical column-option role so an engine-neutral spec can
                       // pick a filter column by its modeled attribute name.
-                      testId: `${buildFilterPanelColumnInputTestId(tableTestId)}::${filterOption.attributeName}`,
+                      testId: buildFilterPanelColumnOptionTestId(tableTestId, filterOption.attributeName),
                       label: filterOption.label ?? filterOption.attributeName,
                       onClick: () =>
                         setTempFilters((prevTempFilters) => [
@@ -408,14 +407,14 @@ export const FilterDialog = ({ id, tableTestId, filters, filterOptions, resolve,
         </Container>
       </DialogContent>
       <DialogActions>
-        <Button data-testid={`${buildFilterPanelTestId(tableTestId)}::cancel`} fullWidth variant="outlined" onClick={cancel}>
+        <Button data-testid={buildFilterPanelRoleTestId(tableTestId, 'cancel')} fullWidth variant="outlined" onClick={cancel}>
           { t('judo.modal.filter.cancel', { defaultValue: 'Cancel' }) as string }
         </Button>
         { tempFilters.length > 0 &&
-        <Button data-testid={buildFieldTestId(id, 'button::clear-all')} fullWidth variant="outlined" onClick={clear}>
+        <Button data-testid={buildFieldButtonTestId(id, 'clear-all')} fullWidth variant="outlined" onClick={clear}>
             {t('judo.modal.filter.clear-all', { defaultValue: 'Clear all' }) as string}
         </Button> }
-        <Button data-testid={`${buildFilterPanelTestId(tableTestId)}::confirm`} fullWidth onClick={ok}>
+        <Button data-testid={buildFilterPanelRoleTestId(tableTestId, 'confirm')} fullWidth onClick={ok}>
           { t('judo.modal.filter.apply', { defaultValue: 'Apply' }) as string } {'(' + tempFilters.length + ')'}
         </Button>
       </DialogActions>
