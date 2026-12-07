@@ -27,6 +27,7 @@ import static hu.blackbelt.judo.ui.generator.react.UiActionsHelper.getButtonRole
 import static hu.blackbelt.judo.ui.generator.react.UiActionsHelper.normalizeButtonActionType;
 import static hu.blackbelt.judo.ui.generator.react.UiActionsHelper.normalizeButtonRole;
 import static hu.blackbelt.judo.ui.generator.react.UiActionsHelper.operationRole;
+import static hu.blackbelt.judo.ui.generator.react.UiActionsHelper.sanitizeTestId;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
@@ -127,5 +128,27 @@ public class UiActionsHelperTest {
     @Test
     void getButtonRole_returnsEmptyStringForNullButton() {
         assertEquals("", getButtonRole(null));
+    }
+
+    @Test
+    void sanitizeTestId_keepsAlphanumericsUnderscoreAndHyphen() {
+        assertEquals("abc_XYZ-019", sanitizeTestId("abc_XYZ-019"));
+        assertEquals("", sanitizeTestId(""));
+    }
+
+    @Test
+    void sanitizeTestId_replacesEveryOtherCharacterWithOneHyphen() {
+        assertEquals("a-b-c-d", sanitizeTestId("a b.c/d"));
+        // The `::` grammar separator may not survive inside one segment.
+        assertEquals("row-action", sanitizeTestId("row::action"));
+        assertEquals("caf-", sanitizeTestId("café"));
+        assertEquals("smile-", sanitizeTestId("smile\uD83D\uDE00"));
+    }
+
+    @Test
+    void sanitizeTestId_collapsesHyphenRunsLikeTheRuntime() {
+        assertEquals("a-b", sanitizeTestId("a---b"));
+        assertEquals("a-b", sanitizeTestId("a - b"));
+        assertEquals("-a-", sanitizeTestId("  a  "));
     }
 }
