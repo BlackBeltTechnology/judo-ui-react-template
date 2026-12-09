@@ -11,14 +11,10 @@ import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import {
-  GridCell,
-  GridCellProps,
   GridColDef,
   GridEventListener,
   GridFilterModel,
-  GridFilterPanel,
   GridLogicOperator,
-  GridRow,
   GridRowClassNameParams,
   GridRowEditStopReasons,
   GridRowId,
@@ -26,7 +22,6 @@ import {
   GridRowModes,
   GridRowModesModel,
   GridRowParams,
-  GridRowProps,
   GridRowSelectionModel,
   GridSortModel,
   GridToolbarContainer,
@@ -36,11 +31,9 @@ import {
 } from '@mui/x-data-grid-pro';
 import { ComponentProxy, useTrackService } from '@pandino/react-hooks';
 import {
-  type ComponentProps,
   Dispatch,
   ElementType,
   MouseEvent,
-  memo,
   SetStateAction,
   useCallback,
   useEffect,
@@ -89,18 +82,19 @@ import {
 } from '~/utilities';
 import {
   buildButtonTestId,
-  buildCellTestId,
-  buildFieldTestId,
-  buildFilterPanelColumnInputTestId,
-  buildFilterPanelOperatorInputTestId,
-  buildFilterPanelTestId,
-  buildFilterPanelValueInputTestId,
-  buildRowTestId,
-  buildTableTestId,
+  buildSelectorTestId,
+  buildTableGridTestId,
   isNewRow,
   newTempId,
   resolveTransferId,
 } from '~/utilities/transfer-id';
+import {
+  TableTestIdProvider,
+  TestIdCell,
+  TestIdFilterPanel,
+  TestIdLoadingOverlay,
+  TestIdRow,
+} from './TableTestIdSlots';
 
 interface LazyTableProps<T extends GridValidRowModel, TStored extends GridValidRowModel> {
   sidekickComponentFilter: string;
@@ -216,54 +210,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
   const [isInternalLoading, setIsInternalLoading] = useState<boolean>(false);
   const [totalCount, setTotalCount] = useState<number>(-1);
   const [data, setData] = useState<GridRowModel<T>[]>(dataProp);
-  const TestIdRow = useMemo(
-    () =>
-      memo((rowProps: GridRowProps) => (
-        <GridRow {...rowProps} data-testid={buildRowTestId(tableTestId, rowProps.row, rowProps.index)} />
-      )),
-    [tableTestId],
-  );
-  const TestIdCell = useMemo(
-    () =>
-      memo((cellProps: GridCellProps) => (
-        <GridCell
-          {...cellProps}
-          data-testid={buildCellTestId(
-            tableTestId,
-            cellProps.row,
-            cellProps.column.field,
-            data.indexOf(cellProps.row as T),
-          )}
-        />
-      )),
-    [data, tableTestId],
-  );
-  const TestIdFilterPanel = useMemo(
-    () =>
-      memo((panelProps: ComponentProps<typeof GridFilterPanel>) => (
-        <div data-testid={buildFilterPanelTestId(tableTestId)}>
-          <GridFilterPanel
-            {...panelProps}
-            filterFormProps={{
-              ...panelProps.filterFormProps,
-              columnInputProps: {
-                ...panelProps.filterFormProps?.columnInputProps,
-                'data-testid': buildFilterPanelColumnInputTestId(tableTestId),
-              },
-              operatorInputProps: {
-                ...panelProps.filterFormProps?.operatorInputProps,
-                'data-testid': buildFilterPanelOperatorInputTestId(tableTestId),
-              },
-              valueInputProps: {
-                ...panelProps.filterFormProps?.valueInputProps,
-                'data-testid': buildFilterPanelValueInputTestId(tableTestId),
-              },
-            }}
-          />
-        </div>
-      )),
-    [tableTestId],
-  );
+
   const [selectionModel, setSelectionModel] = useState<GridRowSelectionModel>(createEmptySelectionModel());
   const [sortModel, setSortModel] = useState<GridSortModel>(
     getItemParsedWithDefault(sortModelKey, defaultSortParamsForTable),
@@ -333,7 +280,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         icon: <MdiIcon path="pencil" />,
         isCRUD: true,
         isEditAction: true,
-        hidden: (row: any) =>
+        hidden: (row: TStored) =>
           rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit || !editable || row.__updateable === false,
         disabled: () => false,
         tooltip: t('judo.action.edit', { defaultValue: 'Edit' }),
@@ -347,7 +294,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         icon: <MdiIcon path="content-save" />,
         isCRUD: true,
         isEditAction: true,
-        hidden: (row: any) => !(rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit),
+        hidden: (row: TStored) => !(rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit),
         disabled: () => false,
         tooltip: t('judo.action.save', { defaultValue: 'Save' }),
         action: async (rowData: TStored) => {
@@ -360,7 +307,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         icon: <MdiIcon path="undo" />,
         isCRUD: true,
         isEditAction: true,
-        hidden: (row: any) => !(rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit),
+        hidden: (row: TStored) => !(rowModesModel[resolveTransferId(row)]?.mode === GridRowModes.Edit),
         disabled: () => false,
         tooltip: t('judo.action.undo', { defaultValue: 'Undo / Cancel' }),
         action: async (rowData: TStored) => {
@@ -563,10 +510,8 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         // added new items
         if (newSelectionArray.length > currentSelectionArray.length) {
           const diff = newSelectionArray.length - currentSelectionArray.length;
-          const newItemsId = newSelectionArray.slice(diff * -1);
-          const newItems: TStored[] = data.filter(
-            (value) => newItemsId.indexOf(resolveTransferId(value as any) as GridRowId) !== -1,
-          ) as TStored[];
+          const newItemsId = new Set<GridRowId>(newSelectionArray.slice(diff * -1));
+          const newItems: TStored[] = data.filter((value) => newItemsId.has(resolveTransferId(value))) as TStored[];
           if (setSelectionDiff !== undefined) {
             setSelectionDiff((prevSelectedItems: TStored[]) => {
               if (!Array.isArray(prevSelectedItems)) return [];
@@ -576,15 +521,12 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         }
         // removed items
         if (newSelectionArray.length < currentSelectionArray.length) {
-          const removedItemsId = currentSelectionArray.filter((value) => newSelectionArray.indexOf(value) === -1);
+          const selectedIds = new Set<GridRowId>(newSelectionArray);
+          const removedItemsId = new Set<GridRowId>(currentSelectionArray.filter((value) => !selectedIds.has(value)));
           if (setSelectionDiff !== undefined) {
             setSelectionDiff((prevSelectedItems: TStored[]) => {
               if (!Array.isArray(prevSelectedItems)) return [];
-              return [
-                ...prevSelectedItems.filter(
-                  (value) => removedItemsId.indexOf(resolveTransferId(value as any) as GridRowId) === -1,
-                ),
-              ];
+              return [...prevSelectedItems.filter((value) => !removedItemsId.has(resolveTransferId(value)))];
             });
           }
         }
@@ -602,7 +544,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
 
         setSelectionModel(arrayToSelectionModel([lastId]));
         if (setSelectionDiff !== undefined) {
-          setSelectionDiff([(data as TStored[]).find((value) => resolveTransferId(value as any) === lastId)!]);
+          setSelectionDiff([(data as TStored[]).find((value) => resolveTransferId(value) === lastId)!]);
         }
       }
     };
@@ -698,10 +640,10 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
   async function filterAction(id: string, tableId: string) {
     const filterResults = await actions[calculateActionName(relationName, 'filterAction')]!(
       id,
-      tableId,
       filterOptions,
       filterModel,
       filters,
+      tableId,
     );
     if (filterResults.model) {
       handleFilterModelChange({
@@ -719,7 +661,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         return newRow;
       } catch (error) {
         // we need to reject with the identifier in order for MUI to be able to detect which row should be kept in edit mode
-        return Promise.reject(new Error(resolveTransferId(newRow as any)));
+        return Promise.reject(new Error(resolveTransferId(newRow)));
       }
     },
     [applyRowEdit],
@@ -755,202 +697,207 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         tableFilterOptions={tableFilterOptions}
         onFiltersChange={handleFiltersChange}
       ></FixedTableFilters>
-      <StripedDataGrid
-        data-testid={`${buildTableTestId(tableTestId)}::grid`}
-        apiRef={apiRef as unknown as any}
-        {...baseTableConfig}
-        showToolbar
-        initialState={{ pinnedColumns: { right: ['__actions__'] } }}
-        pageSizeOptions={pageSizeOptions}
-        sx={{
-          overflow: 'hidden',
-          display: 'grid',
-          border: (theme) => (props.validationError ? `2px solid ${theme.palette.error.main}` : undefined),
-        }}
-        editMode="row"
-        processRowUpdate={processRowUpdate}
-        rowModesModel={rowModesModel}
-        onProcessRowUpdateError={handleProcessRowUpdateError}
-        slotProps={{
-          cell: {
-            onContextMenu: handleContextMenu,
-          },
-          filterPanel: {
-            logicOperators: [GridLogicOperator.And],
-          },
-          loadingOverlay: { 'data-testid': `${buildTableTestId(tableTestId)}::loading` } as any,
-        }}
-        getRowId={getRowIdentifier}
-        loading={isLoading}
-        rows={data}
-        getRowClassName={(params: GridRowClassNameParams) => {
-          const styles: string[] = [];
-          styles.push(params.indexRelativeToCurrentPage % 2 === 0 ? 'even' : 'odd');
-          if (navigable) {
-            styles.push('navigable');
-          }
-          return styles.join(' ');
-        }}
-        columns={effectiveTableColumns}
-        onColumnOrderChange={onColumnsChanged}
-        onColumnWidthChange={onColumnsChanged}
-        disableRowSelectionOnClick={!containerIsSelector}
-        isRowSelectable={handleIsRowSelectable}
-        hideFooterSelectedRowCount={!allowSelectMultiple}
-        checkboxSelection={checkboxSelection !== false}
-        rowSelectionModel={selectionModel}
-        onRowSelectionModelChange={handleOnSelection}
-        keepNonExistentRowsSelected
-        onRowClick={async (params: GridRowParams<TStored>) => {
-          return !(rowModesModel[resolveTransferId(params.row)]?.mode === GridRowModes.Edit) && onRowClick
-            ? await onRowClick(params.row, containerIsForm)
-            : undefined;
-        }}
-        sortModel={sortModel}
-        onSortModelChange={handleSortModelChange}
-        filterModel={filterModel}
-        onFilterModelChange={handleFilterModelChange}
-        paginationModel={paginationModel}
-        onPaginationModelChange={setPaginationModel}
-        paginationMode="server"
-        sortingMode="server"
-        filterMode="server"
-        filterDebounceMs={filterDebounceMs}
-        rowCount={rowsPerPage}
-        slots={{
-          row: TestIdRow,
-          cell: TestIdCell,
-          filterPanel: TestIdFilterPanel,
-          toolbar: () => (
-            <GridToolbarContainer sx={{ justifyContent: 'flex-start' }}>
-              {toolBarActions.map((toolBarAction: ToolBarActionProps<T>) =>
-                actions[toolBarAction.name] &&
-                toolBarAction.enabled(data, selectionModel, getSelectedRows(), ownerData, isFormUpdateable) ? (
-                  <Tooltip title={toolBarAction.tooltip} key={toolBarAction.id}>
-                    <span>
-                      <Button
-                        data-testid={
-                          containerIsSelector && toolBarAction.actionType === 'opencreateform'
-                            ? buildFieldTestId(tableTestId, 'selector::create')
-                            : buildButtonTestId(toolBarAction.id, toolBarAction.actionType)
-                        }
-                        startIcon={<MdiIcon path={toolBarAction.startIcon ? toolBarAction.startIcon : ''} />}
-                        variant={toolBarAction.variant}
-                        onClick={async () => {
-                          if (
-                            toolBarAction.confirmation &&
-                            (typeof toolBarAction.confirmationCondition === 'undefined' ||
-                              toolBarAction.confirmationCondition === true)
-                          ) {
-                            const result = await openConfirmDialog(
-                              toolBarAction.id,
-                              toolBarAction.confirmation,
-                              t('judo.modal.confirm.confirm-title', { defaultValue: 'Confirm action' }) as string,
-                            );
-
-                            if (!result) {
-                              return;
-                            }
+      <TableTestIdProvider tableTestId={tableTestId} data={data}>
+        <StripedDataGrid
+          data-testid={buildTableGridTestId(tableTestId)}
+          apiRef={apiRef as unknown as any}
+          {...baseTableConfig}
+          showToolbar
+          initialState={{ pinnedColumns: { right: ['__actions__'] } }}
+          pageSizeOptions={pageSizeOptions}
+          sx={{
+            overflow: 'hidden',
+            display: 'grid',
+            border: (theme) => (props.validationError ? `2px solid ${theme.palette.error.main}` : undefined),
+          }}
+          editMode="row"
+          processRowUpdate={processRowUpdate}
+          rowModesModel={rowModesModel}
+          onProcessRowUpdateError={handleProcessRowUpdateError}
+          slotProps={{
+            cell: {
+              onContextMenu: handleContextMenu,
+            },
+            filterPanel: {
+              logicOperators: [GridLogicOperator.And],
+            },
+          }}
+          getRowId={getRowIdentifier}
+          loading={isLoading}
+          rows={data}
+          getRowClassName={(params: GridRowClassNameParams) => {
+            const styles: string[] = [];
+            styles.push(params.indexRelativeToCurrentPage % 2 === 0 ? 'even' : 'odd');
+            if (navigable) {
+              styles.push('navigable');
+            }
+            return styles.join(' ');
+          }}
+          columns={effectiveTableColumns}
+          onColumnOrderChange={onColumnsChanged}
+          onColumnWidthChange={onColumnsChanged}
+          disableRowSelectionOnClick={!containerIsSelector}
+          isRowSelectable={handleIsRowSelectable}
+          hideFooterSelectedRowCount={!allowSelectMultiple}
+          checkboxSelection={checkboxSelection !== false}
+          rowSelectionModel={selectionModel}
+          onRowSelectionModelChange={handleOnSelection}
+          keepNonExistentRowsSelected
+          onRowClick={async (params: GridRowParams<TStored>) => {
+            return !(rowModesModel[resolveTransferId(params.row)]?.mode === GridRowModes.Edit) && onRowClick
+              ? await onRowClick(params.row, containerIsForm)
+              : undefined;
+          }}
+          sortModel={sortModel}
+          onSortModelChange={handleSortModelChange}
+          filterModel={filterModel}
+          onFilterModelChange={handleFilterModelChange}
+          paginationModel={paginationModel}
+          onPaginationModelChange={setPaginationModel}
+          paginationMode="server"
+          sortingMode="server"
+          filterMode="server"
+          filterDebounceMs={filterDebounceMs}
+          rowCount={rowsPerPage}
+          slots={{
+            row: TestIdRow,
+            cell: TestIdCell,
+            filterPanel: TestIdFilterPanel,
+            loadingOverlay: TestIdLoadingOverlay,
+            toolbar: () => (
+              <GridToolbarContainer sx={{ justifyContent: 'flex-start' }}>
+                {toolBarActions.map((toolBarAction: ToolBarActionProps<T>) =>
+                  actions[toolBarAction.name] &&
+                  toolBarAction.enabled(data, selectionModel, getSelectedRows(), ownerData, isFormUpdateable) ? (
+                    <Tooltip title={toolBarAction.tooltip} key={toolBarAction.id}>
+                      <span>
+                        <Button
+                          data-testid={
+                            containerIsSelector && toolBarAction.actionType === 'opencreateform'
+                              ? buildSelectorTestId(tableTestId, 'create')
+                              : buildButtonTestId(toolBarAction.id, toolBarAction.actionType)
                           }
-
-                          if (toolBarAction.name === calculateActionName(relationName, 'inlineCreateRowAction')) {
-                            const templateResult: T | undefined = await actions[toolBarAction.name]!();
-                            const tempId = newTempId();
-                            const draftRow = {
-                              ...(templateResult || {}),
-                              __tempId: tempId,
-                              __isNew: true,
-                            } as unknown as T;
-                            setData((oldRows) => [draftRow, ...oldRows]);
-                            // Key the edit mode by the identity the grid resolves for the
-                            // row: a template result may already carry an __identifier,
-                            // which wins over __tempId in the resolution chain.
-                            setRowModesModel((oldModel) => ({
-                              ...oldModel,
-                              [getRowIdentifier(draftRow)]: { mode: GridRowModes.Edit },
-                            }));
-                          }
-
-                          if (toolBarAction.name === calculateActionName(relationName, 'filterAction')) {
-                            apiRef.current!.showFilterPanel();
-                          } else {
-                            let processedQueryCustomizer = {
-                              ...processQueryCustomizer(queryCustomizer),
-                            };
+                          startIcon={<MdiIcon path={toolBarAction.startIcon ? toolBarAction.startIcon : ''} />}
+                          variant={toolBarAction.variant}
+                          onClick={async () => {
                             if (
-                              toolBarActions.find(
-                                (tbAction: any) => tbAction.name === calculateActionName(relationName, 'refreshAction'),
-                              )
+                              toolBarAction.confirmation &&
+                              (typeof toolBarAction.confirmationCondition === 'undefined' ||
+                                toolBarAction.confirmationCondition === true)
                             ) {
-                              processedQueryCustomizer = {
-                                ...processedQueryCustomizer,
-                                _mask: maskAction ? maskAction() : queryCustomizer._mask,
-                              };
+                              const result = await openConfirmDialog(
+                                toolBarAction.id,
+                                toolBarAction.confirmation,
+                                t('judo.modal.confirm.confirm-title', { defaultValue: 'Confirm action' }) as string,
+                              );
+
+                              if (!result) {
+                                return;
+                              }
                             }
 
-                            if (toolBarAction.name === calculateActionName(relationName, 'exportAction')) {
-                              processedQueryCustomizer = {
-                                ...processedQueryCustomizer,
-                                _seek: undefined,
-                              };
+                            if (toolBarAction.name === calculateActionName(relationName, 'inlineCreateRowAction')) {
+                              const templateResult: T | undefined = await actions[toolBarAction.name]!();
+                              const tempId = newTempId();
+                              const draftRow = {
+                                ...(templateResult || {}),
+                                __tempId: tempId,
+                                __isNew: true,
+                              } as unknown as T;
+                              setData((oldRows) => [draftRow, ...oldRows]);
+                              // Key the edit mode by the identity the grid resolves for the
+                              // row: a template result may already carry an __identifier,
+                              // which wins over __tempId in the resolution chain.
+                              setRowModesModel((oldModel) => ({
+                                ...oldModel,
+                                [getRowIdentifier(draftRow)]: { mode: GridRowModes.Edit },
+                              }));
                             }
 
-                            if (toolBarAction.name === calculateActionName(relationName, 'refreshAction')) {
-                              fetching();
-                            } else if (
-                              toolBarAction.name === calculateActionName(relationName, 'exportAction') ||
-                              toolBarAction.name === calculateActionName(relationName, 'selectorRangeAction')
-                            ) {
-                              actions[toolBarAction.name]!(processedQueryCustomizer);
+                            if (toolBarAction.name === calculateActionName(relationName, 'filterAction')) {
+                              apiRef.current!.showFilterPanel();
                             } else {
-                              if (toolBarAction.isBulk) {
-                                const { result: bulkResult } = await actions[toolBarAction.name]!(selectedRows.current);
-                                const reason: DialogResultReason = bulkResult;
-                                if (reason === 'submit' || reason === 'delete') {
-                                  handleOnSelection([]); // not resetting on refreshes because refreshes would always remove selections...
-                                }
+                              let processedQueryCustomizer = {
+                                ...processQueryCustomizer(queryCustomizer),
+                              };
+                              if (
+                                toolBarActions.find(
+                                  (tbAction: any) =>
+                                    tbAction.name === calculateActionName(relationName, 'refreshAction'),
+                                )
+                              ) {
+                                processedQueryCustomizer = {
+                                  ...processedQueryCustomizer,
+                                  _mask: maskAction ? maskAction() : queryCustomizer._mask,
+                                };
+                              }
+
+                              if (toolBarAction.name === calculateActionName(relationName, 'exportAction')) {
+                                processedQueryCustomizer = {
+                                  ...processedQueryCustomizer,
+                                  _seek: undefined,
+                                };
+                              }
+
+                              if (toolBarAction.name === calculateActionName(relationName, 'refreshAction')) {
+                                fetching();
+                              } else if (
+                                toolBarAction.name === calculateActionName(relationName, 'exportAction') ||
+                                toolBarAction.name === calculateActionName(relationName, 'selectorRangeAction')
+                              ) {
+                                actions[toolBarAction.name]!(processedQueryCustomizer);
                               } else {
-                                if (toolBarAction.name === calculateActionName(relationName, 'clearAction')) {
-                                  await actions[toolBarAction.name]!();
-                                  handleOnSelection([]);
+                                if (toolBarAction.isBulk) {
+                                  const { result: bulkResult } = await actions[toolBarAction.name]!(
+                                    selectedRows.current,
+                                  );
+                                  const reason: DialogResultReason = bulkResult;
+                                  if (reason === 'submit' || reason === 'delete') {
+                                    handleOnSelection([]); // not resetting on refreshes because refreshes would always remove selections...
+                                  }
                                 } else {
-                                  await actions[toolBarAction.name]!();
+                                  if (toolBarAction.name === calculateActionName(relationName, 'clearAction')) {
+                                    await actions[toolBarAction.name]!();
+                                    handleOnSelection([]);
+                                  } else {
+                                    await actions[toolBarAction.name]!();
+                                  }
                                 }
                               }
                             }
-                          }
-                        }}
-                        disabled={isLoading}
-                      >
-                        {t(`${toolBarAction.label['translationKey']}`, {
-                          defaultValue: `${toolBarAction.label['defaultValue']}`,
-                        })}
-                        {toolBarAction.name === calculateActionName(relationName, 'filterAction') && filters.length
-                          ? ` (${filters.length})`
-                          : ''}
-                      </Button>
-                    </span>
-                  </Tooltip>
-                ) : null,
-              )}
-              {<AdditionalToolbarActions />}
-              <div>{/* Placeholder */}</div>
-            </GridToolbarContainer>
-          ),
-          pagination: () => (
-            <CustomTablePagination
-              pageSizeOptions={pageSizeOptions}
-              setPageSize={setPageSize}
-              pageChange={handlePageChange}
-              isNextButtonEnabled={isNextButtonEnabled}
-              page={page}
-              setPage={setPage}
-              rowPerPage={rowsPerPage}
-              totalCount={showTotalCount ? totalCount : undefined}
-            />
-          ),
-        }}
-      />
+                          }}
+                          disabled={isLoading}
+                        >
+                          {t(`${toolBarAction.label['translationKey']}`, {
+                            defaultValue: `${toolBarAction.label['defaultValue']}`,
+                          })}
+                          {toolBarAction.name === calculateActionName(relationName, 'filterAction') && filters.length
+                            ? ` (${filters.length})`
+                            : ''}
+                        </Button>
+                      </span>
+                    </Tooltip>
+                  ) : null,
+                )}
+                {<AdditionalToolbarActions />}
+                <div>{/* Placeholder */}</div>
+              </GridToolbarContainer>
+            ),
+            pagination: () => (
+              <CustomTablePagination
+                pageSizeOptions={pageSizeOptions}
+                setPageSize={setPageSize}
+                pageChange={handlePageChange}
+                isNextButtonEnabled={isNextButtonEnabled}
+                page={page}
+                setPage={setPage}
+                rowPerPage={rowsPerPage}
+                totalCount={showTotalCount ? totalCount : undefined}
+              />
+            ),
+          }}
+        />
+      </TableTestIdProvider>
       {validationError ? (
         <Box
           sx={{

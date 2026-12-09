@@ -385,12 +385,12 @@ export default function ViewStarPlanetsRelationViewPage() {
   // FilterAction: God/(esm/_QKcpkE7vEeycO-gUAWxcVg)/TabularReferenceTableFilterAction/(discriminator/God/(esm/_Hfxf0E7sEeycO-gUAWxcVg)/RelationFeatureView)
   const creaturesFilterAction = async (
     id: string,
-    tableTestId: string,
     filterOptions: FilterOption[],
     model?: GridFilterModel,
     filters?: Filter[],
+    tableTestId?: string,
   ): Promise<{ model?: GridFilterModel; filters?: Filter[] }> => {
-    const newFilters = await openFilterDialog(id, tableTestId, filterOptions, filters);
+    const newFilters = await openFilterDialog(id, filterOptions, filters, tableTestId);
     return {
       filters: newFilters,
     };

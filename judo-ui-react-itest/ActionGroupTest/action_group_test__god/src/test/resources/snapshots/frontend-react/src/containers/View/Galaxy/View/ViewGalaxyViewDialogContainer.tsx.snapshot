@@ -25,7 +25,7 @@ import type { ViewGalaxy, ViewGalaxyStored } from '~/services/data-api/model/Vie
 import type { ViewGalaxyQueryCustomizer } from '~/services/data-api/rest/ViewGalaxyQueryCustomizer';
 import { processQueryCustomizer } from '~/utilities';
 import { getValue } from '~/utilities/helper';
-import { buildButtonTestId, buildFieldTestId } from '~/utilities/transfer-id';
+import { buildButtonTestId, buildFieldTestId, buildSelectorTestId } from '~/utilities/transfer-id';
 import { VIEW_GALAXY_VIEW_CONTAINER_EXTRA_ACTIONS_HOOK_INTERFACE_KEY } from './customization';
 import type {
   AvailableContainerAction,
@@ -67,12 +67,12 @@ export default function ViewGalaxyViewDialog(props: ViewGalaxyViewDialogProps) {
 
   return (
     <>
-      <DialogTitle data-testid={selectorOwnerId ? buildFieldTestId(selectorOwnerId, 'selector::title') : undefined}>
+      <DialogTitle data-testid={selectorOwnerId ? buildSelectorTestId(selectorOwnerId, 'title') : undefined}>
         {actions.getPageTitle ? actions.getPageTitle(data) : ''}
         <IconButton
           data-testid={
             selectorOwnerId
-              ? buildFieldTestId(selectorOwnerId, 'selector::cancel')
+              ? buildSelectorTestId(selectorOwnerId, 'cancel')
               : buildFieldTestId(
                   'God/(esm/_YTr-YE7rEeycO-gUAWxcVg)/TransferObjectViewPageContainer',
                   'dialog-close-wrapper',
@@ -90,7 +90,7 @@ export default function ViewGalaxyViewDialog(props: ViewGalaxyViewDialogProps) {
           <MdiIcon path="close" />
         </IconButton>
       </DialogTitle>
-      <DialogContent dividers data-testid={selectorOwnerId ? buildFieldTestId(selectorOwnerId, 'selector') : undefined}>
+      <DialogContent dividers data-testid={selectorOwnerId ? buildSelectorTestId(selectorOwnerId) : undefined}>
         <Suspense>
           <ViewGalaxyView
             actions={actions}

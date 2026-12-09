@@ -451,12 +451,12 @@ export default function GodGodGalaxiesAccessViewPage() {
   // FilterAction: God/(esm/_8AxbAE7tEeycO-gUAWxcVg)/TabularReferenceTableFilterAction/(discriminator/God/(esm/_4pyPkM_cEe6fibzd7gNETg)/AccessViewPageDefinition)
   const starsFilterAction = async (
     id: string,
-    tableTestId: string,
     filterOptions: FilterOption[],
     model?: GridFilterModel,
     filters?: Filter[],
+    tableTestId?: string,
   ): Promise<{ model?: GridFilterModel; filters?: Filter[] }> => {
-    const newFilters = await openFilterDialog(id, tableTestId, filterOptions, filters);
+    const newFilters = await openFilterDialog(id, filterOptions, filters, tableTestId);
     return {
       filters: newFilters,
     };
