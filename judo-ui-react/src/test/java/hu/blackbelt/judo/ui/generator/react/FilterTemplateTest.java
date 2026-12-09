@@ -88,8 +88,14 @@ class FilterTemplateTest {
 
     @Test
     void theFilterDialogIdentityIsThreadedThroughTheDialogPlumbing() throws IOException {
-        assertTrue(template("/actor/src/components-api/dialog/FilterDialog.ts.hbs").contains("tableTestId: string;"));
-        assertTrue(template("/actor/src/components-api/dialog/DialogContext.ts.hbs").contains("tableTestId: string"));
+        // `tableTestId` stays optional on the public props: apps that override the dialog or call
+        // `openFilterDialog` keep compiling, and the deprecated `operatorId` / `valueId` inputs are
+        // still accepted. The ids built FROM it are unchanged, which the panel tests above assert.
+        assertTrue(template("/actor/src/components-api/dialog/FilterDialog.ts.hbs").contains("tableTestId?: string;"));
+        assertTrue(template("/actor/src/components-api/dialog/DialogContext.ts.hbs").contains("tableTestId?: string"));
+        // The deprecated additive inputs stay on the public props (38bd3119).
+        assertTrue(template("/actor/src/components-api/dialog/FilterDialog.ts.hbs").contains("operatorId?: string;"));
+        assertTrue(template("/actor/src/components-api/dialog/FilterDialog.ts.hbs").contains("valueId?: string;"));
         assertTrue(template("/actor/src/components/dialog/DialogProvider.tsx.hbs").contains("tableTestId={tableTestId}"));
         assertTrue(template("/actor/src/pages/actions/FilterAction.fragment.hbs").contains("tableTestId"));
 

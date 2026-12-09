@@ -103,6 +103,10 @@ class TableTemplateTest {
             "/actor/src/components/table/EagerTable.tsx.hbs";
     private static final String LAZY_TABLE_TEMPLATE =
             "/actor/src/components/table/LazyTable.tsx.hbs";
+    private static final String TABLE_TEST_ID_SLOTS_TEMPLATE =
+            "/actor/src/components/table/TableTestIdSlots.tsx.hbs";
+    private static final String TRANSFER_ID_TEMPLATE =
+            "/actor/src/utilities/transfer-id.ts.hbs";
 
     @Test
     void tableAndGridUseTheSameElementId() throws IOException {
@@ -150,16 +154,26 @@ class TableTemplateTest {
     void bothTableVariantsRegisterCanonicalTestIdSlots() throws IOException {
         assertCanonicalSlots(loadTemplate(EAGER_TABLE_TEMPLATE));
         assertCanonicalSlots(loadTemplate(LAZY_TABLE_TEMPLATE));
+
+        // The grid and loading-overlay ids moved into the slot components both variants share, so the
+        // string is defined once. `buildTableGridTestId` / `buildTableLoadingTestId` compose exactly
+        // `table::<id>::grid` / `table::<id>::loading`.
+        String slots = loadTemplate(TABLE_TEST_ID_SLOTS_TEMPLATE);
+        assertEquals(1, count(slots, "data-testid={buildTableLoadingTestId(tableTestId)}"));
+        assertEquals(1, count(slots, "data-testid={buildFilterPanelTestId(tableTestId)}"));
+
+        String helpers = loadTemplate(TRANSFER_ID_TEMPLATE);
+        assertEquals(1, count(helpers, "return `${buildTableTestId(tableId)}::grid`;"));
+        assertEquals(1, count(helpers, "return `${buildTableTestId(tableId)}::loading`;"));
     }
 
     private static void assertCanonicalSlots(String template) {
         assertEquals(1, count(template, "row: TestIdRow,"));
         assertEquals(1, count(template, "cell: TestIdCell,"));
         assertEquals(1, count(template, "filterPanel: TestIdFilterPanel,"));
-        // The shared Tatami TableHelper waits on these on both engines; the runtime and
-        // @judo/test-ids use `table::<id>::grid` / `table::<id>::loading`.
-        assertEquals(1, count(template, "data-testid={`${buildTableTestId(tableTestId)}::grid`}"));
-        assertEquals(1, count(template, "loadingOverlay: { 'data-testid': `${buildTableTestId(tableTestId)}::loading` }"));
+        assertEquals(1, count(template, "loadingOverlay: TestIdLoadingOverlay,"));
+        // The shared Tatami TableHelper waits on `table::<id>::grid` on both engines.
+        assertEquals(1, count(template, "data-testid={buildTableGridTestId(tableTestId)}"));
         assertEquals(0, count(template, "`${tableTestId}::"));
     }
 

@@ -41,8 +41,11 @@ class TagsTemplateTest {
             assertNotNull(input);
             String template = new String(input.readAllBytes(), StandardCharsets.UTF_8);
 
-            assertTrue(template.contains("buildFieldTestId(id, 'button::clear')"));
+            assertTrue(template.contains("buildFieldButtonTestId(id, 'clear')"));
         }
+
+        // The named builder composes the same `field::<id>::button::clear` the inline role literal did.
+        assertTrue(helpers().contains("return buildFieldTestId(fieldId, `button::${role}`);"));
     }
 
     /**
@@ -57,8 +60,11 @@ class TagsTemplateTest {
             assertNotNull(input);
             String template = new String(input.readAllBytes(), StandardCharsets.UTF_8);
 
-            assertTrue(template.contains("buildFieldTestId(id, 'button::refresh')"));
+            assertTrue(template.contains("buildFieldButtonTestId(id, 'refresh')"));
         }
+
+        // `field::<id>::button::refresh` is unchanged; only the call site moved to the named builder.
+        assertTrue(helpers().contains("return buildFieldTestId(fieldId, `button::${role}`);"));
     }
 
     @Test
@@ -68,9 +74,12 @@ class TagsTemplateTest {
             assertNotNull(input);
             String template = new String(input.readAllBytes(), StandardCharsets.UTF_8);
 
-            assertTrue(template.contains("buildRowTestId(id, option) + '::action::remove'"));
-            assertTrue(template.contains("testId={buildRowTestId(id, option) + '::action::remove'}"));
+            assertTrue(template.contains("buildRowActionTestId(id, option, 'remove')"));
+            assertTrue(template.contains("testId={buildRowActionTestId(id, option, 'remove')}"));
         }
+
+        // Same `table::<id>::row::<transferId>::action::remove` string the inline suffix built.
+        assertTrue(helpers().contains("return `${buildRowTestId(tableId, row, index)}::action::${role}`;"));
     }
 
     @Test
@@ -84,6 +93,14 @@ class TagsTemplateTest {
             assertTrue(template.contains("data-testid={testId}"));
             assertTrue(template.contains("onClick?: any;"));
             assertTrue(template.contains("onClick={onClick}"));
+        }
+    }
+
+    private static String helpers() throws IOException {
+        try (InputStream input = TagsTemplateTest.class.getResourceAsStream(
+                "/actor/src/utilities/transfer-id.ts.hbs")) {
+            assertNotNull(input);
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 }

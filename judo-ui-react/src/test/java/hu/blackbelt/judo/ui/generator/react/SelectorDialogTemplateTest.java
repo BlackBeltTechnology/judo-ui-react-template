@@ -47,16 +47,21 @@ class SelectorDialogTemplateTest {
     private static final String DIALOG_HOOKS_TEMPLATE = "/actor/src/dialogs/hooks.tsx.hbs";
     private static final String SET_SELECTOR_ACTION = "/actor/src/pages/actions/OpenSetSelectorAction.fragment.hbs";
     private static final String TABLE_TEMPLATE = "/actor/src/containers/components/table/index.tsx.hbs";
+    private static final String HELPERS_TEMPLATE = "/actor/src/utilities/transfer-id.ts.hbs";
 
     @Test
     void selectorDialogIsAddressableThroughTheOwningField() throws IOException {
         String template = loadTemplate(DIALOG_TEMPLATE);
 
-        assertEquals(1, count(template, "buildFieldTestId(selectorOwnerId, 'selector')"),
+        assertEquals(1, count(template, "buildSelectorTestId(selectorOwnerId)"),
                 "The selector overlay must carry the owning field's canonical selector root");
-        assertEquals(1, count(template, "buildFieldTestId(selectorOwnerId, 'selector::title')"));
-        assertEquals(1, count(template, "buildFieldTestId(selectorOwnerId, 'selector::cancel')"));
-        assertEquals(1, count(template, "buildFieldTestId(selectorOwnerId, 'selector::confirm')"));
+        assertEquals(1, count(template, "buildSelectorTestId(selectorOwnerId, 'title')"));
+        assertEquals(1, count(template, "buildSelectorTestId(selectorOwnerId, 'cancel')"));
+        assertEquals(1, count(template, "buildSelectorTestId(selectorOwnerId, 'confirm')"));
+        // The named builder composes the same `field::<id>::selector[::<role>]` the inline roles did.
+        assertTrue(loadTemplate(HELPERS_TEMPLATE)
+                        .contains("return buildFieldTestId(fieldId, role ? `selector::${role}` : 'selector');"),
+                "buildSelectorTestId must delegate to buildFieldTestId with the selector role");
         assertTrue(loadTemplate(TABLE_TEMPLATE).contains("buildTableTestId(testIdOverride ?? '{{ getElementId table }}')"),
                 "Selector tables must use the owning field id so row and cell selectors match runtime");
     }
