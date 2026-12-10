@@ -133,6 +133,16 @@ export function buildProfileTestId(placement: 'bottom' | 'drawer'): string {
   return `${placement}-profile`;
 }
 
+/** Mirrors `getButtonGroupTestId` of `@judo/test-ids`; a dropdown trigger appends `::dropdown`. */
+export function buildButtonGroupTestId(groupId: TestIdKey): string {
+  return `button-group::${stringifyKey(groupId)}`;
+}
+
+/** Build the `data-testid` of a button group's dropdown trigger. Runtime parity: `button-group::<id>::dropdown`. */
+export function buildButtonGroupDropdownTestId(groupId: TestIdKey): string {
+  return `${buildButtonGroupTestId(groupId)}::dropdown`;
+}
+
 /** Build the outer `data-testid` for a table. */
 export function buildTableTestId(tableId: TestIdKey): string {
   return `table::${stringifyKey(tableId)}`;
@@ -146,6 +156,20 @@ export function buildTableGridTestId(tableId: TestIdKey): string {
 /** Build the `data-testid` of the loading overlay of a table. */
 export function buildTableLoadingTestId(tableId: TestIdKey): string {
   return `${buildTableTestId(tableId)}::loading`;
+}
+
+/**
+ * Build the `data-testid` for a table's footer pager (`table::<id>::pagination`) or one of its parts:
+ * `previous`, `next`, `page-size`, `page-size::option::<n>`.
+ */
+export function buildTablePaginationTestId(tableId: TestIdKey, part?: string): string {
+  const pagination = `${buildTableTestId(tableId)}::pagination`;
+  return part ? `${pagination}::${part}` : pagination;
+}
+
+/** Build the `data-testid` of one page-size option of a table's footer pager (`::page-size::option::<n>`). */
+export function buildTablePaginationPageSizeOptionTestId(tableId: TestIdKey, size?: number): string {
+  return buildTablePaginationTestId(tableId, `page-size::option::${size}`);
 }
 
 /** Build the `data-testid` for a table's column header (the sort handle). */
@@ -289,6 +313,16 @@ export function buildFilterPanelValueInputTestId(tableId: TestIdKey, index?: num
 /** Build the `data-testid` of the native input inside a composite editor, e.g. a date picker. Runtime parity: `<owner>::input`. */
 export function buildNativeInputTestId(ownerTestId: string): string {
   return `${ownerTestId}::input`;
+}
+
+/**
+ * Build the `data-testid` for one option of an enumeration filter value.
+ *
+ * `member` is the enum member sent to the server (`dark`), never the
+ * translated label. Runtime parity: `table::<id>::filter-panel::row::<n>::value::option::<member>`.
+ */
+export function buildFilterPanelValueOptionTestId(tableId: TestIdKey, index: number, member: string): string {
+  return `${buildFilterPanelValueInputTestId(tableId, index)}::option::${member}`;
 }
 
 /** Build the `data-testid` for a table's always-shown filter bar. Runtime parity: `table::<id>::fixed-filters`. */

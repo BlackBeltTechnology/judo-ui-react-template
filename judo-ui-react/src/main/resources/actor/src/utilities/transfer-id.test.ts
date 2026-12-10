@@ -15,7 +15,10 @@ import {
   buildFilterPanelColumnOptionTestId,
   buildFilterPanelRoleTestId,
   buildFilterPanelRowRemoveTestId,
-
+  buildButtonGroupTestId,
+  buildButtonGroupDropdownTestId,
+  buildTablePaginationTestId,
+  buildTablePaginationPageSizeOptionTestId,
   buildCellTestId,
   buildFilterPanelColumnInputTestId,
   buildFilterPanelOperatorInputTestId,
@@ -131,5 +134,20 @@ describe('transfer input guards', () => {
     expect(resolveTransferId('row')).toBe('idx-undefined');
     expect(isNewRow(null)).toBe(false);
     expect(isNewRow(row)).toBe(false);
+  });
+});
+
+describe('buildButtonGroupTestId', () => {
+  it('emits the runtime button-group grammar', () => {
+    expect(buildButtonGroupTestId('ops')).toBe('button-group::ops');
+    expect(buildButtonGroupDropdownTestId('ops')).toBe('button-group::ops::dropdown');
+  });
+});
+
+describe('buildTablePaginationTestId', () => {
+  it('emits the pager and its parts', () => {
+    expect(buildTablePaginationTestId(table)).toBe('table::Galaxies::pagination');
+    expect(buildTablePaginationTestId(table, 'next')).toBe('table::Galaxies::pagination::next');
+    expect(buildTablePaginationPageSizeOptionTestId(table, 25)).toBe('table::Galaxies::pagination::page-size::option::25');
   });
 });

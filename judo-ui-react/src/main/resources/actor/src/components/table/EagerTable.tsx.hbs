@@ -57,6 +57,7 @@ import type { QueryCustomizer } from '~/services/data-api/common/QueryCustomizer
 import { isNewRow, newTempId, resolveTransferId, buildButtonTestId, buildTableGridTestId, buildSelectorTestId } from '~/utilities/transfer-id';
 import { TableTestIdProvider, TestIdRow, TestIdCell, TestIdFilterPanel, TestIdLoadingOverlay } from './TableTestIdSlots';
 import { MdiIcon } from '~/components/MdiIcon';
+import { useTablePaginationTestIds } from '~/components/CustomTablePagination';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
@@ -179,6 +180,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
   const [isInternalLoading, setIsInternalLoading] = useState<boolean>(false);
   const [data, setData] = useState<GridRowModel<T>[]>(dataProp);
 
+  const paginationTestIds = useTablePaginationTestIds(tableTestId);
   const [selectionModel, setSelectionModel] = useState<GridRowSelectionModel>(createEmptySelectionModel());
   const [sortModel, setSortModel] = useState<GridSortModel>(getItemParsedWithDefault(sortModelKey, defaultSortParamsForTable));
   const [filterModel, setFilterModel] = useState<GridFilterModel>(getItemParsedWithDefault(filterModelKey, { items: [] }));
@@ -534,6 +536,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
           filterPanel: {
             logicOperators: [GridLogicOperator.And],
           },
+          basePagination: { material: paginationTestIds },
         } }
         getRowId={getRowIdentifier}
         loading={isLoading}
