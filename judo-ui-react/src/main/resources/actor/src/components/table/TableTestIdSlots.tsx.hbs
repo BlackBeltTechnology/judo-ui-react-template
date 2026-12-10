@@ -1,0 +1,56 @@
+{{> fragment.header.hbs }}
+
+import { createContext, memo, useContext, useMemo, type ComponentProps, type ReactNode } from 'react';
+import { GridRow, GridCell, GridFilterPanel, GridLoadingOverlay, type GridValidRowModel } from '@mui/x-data-grid{{ getMUIDataGridPlanSuffix }}';
+import { buildRowTestId, buildCellTestId, buildTableLoadingTestId, buildFilterPanelTestId, buildFilterPanelColumnInputTestId, buildFilterPanelOperatorInputTestId, buildFilterPanelValueInputTestId } from '~/utilities/transfer-id';
+
+interface TableTestIdContextValue {
+  tableTestId: string;
+  rowIndices: ReadonlyMap<GridValidRowModel, number>;
+}
+
+const TableTestIdContext = createContext<TableTestIdContextValue>({ tableTestId: 'unknown', rowIndices: new Map<GridValidRowModel, number>() });
+
+export function TableTestIdProvider({ tableTestId, data, children }: { tableTestId: string; data: readonly GridValidRowModel[]; children: ReactNode }) {
+  const value = useMemo<TableTestIdContextValue>(() => {
+    const rowIndices = new Map<GridValidRowModel, number>();
+    data.forEach((row, index) => {
+      // Preserve indexOf's first-match fallback, including duplicate row references.
+      if (!rowIndices.has(row)) rowIndices.set(row, index);
+    });
+    return { tableTestId, rowIndices };
+  }, [tableTestId, data]);
+  return <TableTestIdContext.Provider value={value}>{children}</TableTestIdContext.Provider>;
+}
+
+export const TestIdRow = memo((props: ComponentProps<typeof GridRow>) => {
+  const { tableTestId } = useContext(TableTestIdContext);
+  return <GridRow {...props} data-testid={buildRowTestId(tableTestId, props.row, props.index)} />;
+});
+
+export const TestIdCell = memo((props: ComponentProps<typeof GridCell>) => {
+  const { tableTestId, rowIndices } = useContext(TableTestIdContext);
+  return <GridCell {...props} data-testid={buildCellTestId(tableTestId, props.row, props.column.field, rowIndices.get(props.row) ?? -1)} />;
+});
+
+export const TestIdLoadingOverlay = memo((props: ComponentProps<typeof GridLoadingOverlay>) => {
+  const { tableTestId } = useContext(TableTestIdContext);
+  return <GridLoadingOverlay {...props} data-testid={buildTableLoadingTestId(tableTestId)} />;
+});
+
+export const TestIdFilterPanel = memo((props: ComponentProps<typeof GridFilterPanel>) => {
+  const { tableTestId } = useContext(TableTestIdContext);
+  return (
+    <div data-testid={buildFilterPanelTestId(tableTestId)}>
+      <GridFilterPanel
+        {...props}
+        filterFormProps={ {
+          ...props.filterFormProps,
+          columnInputProps: { ...props.filterFormProps?.columnInputProps, 'data-testid': buildFilterPanelColumnInputTestId(tableTestId) },
+          operatorInputProps: { ...props.filterFormProps?.operatorInputProps, 'data-testid': buildFilterPanelOperatorInputTestId(tableTestId) },
+          valueInputProps: { ...props.filterFormProps?.valueInputProps, 'data-testid': buildFilterPanelValueInputTestId(tableTestId) },
+        } }
+      />
+    </div>
+  );
+});
