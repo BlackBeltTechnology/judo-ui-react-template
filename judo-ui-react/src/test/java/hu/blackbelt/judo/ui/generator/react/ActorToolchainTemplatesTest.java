@@ -1,5 +1,8 @@
 package hu.blackbelt.judo.ui.generator.react;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.io.ClassPathTemplateLoader;
 import org.junit.jupiter.api.Test;
@@ -49,11 +52,23 @@ class ActorToolchainTemplatesTest {
         return handlebars.compile(templateName).apply(context);
     }
 
+    /**
+     * Name-based registry check. That no {@code setup-node-env.sh} is on disk after generation (TP-62, file part)
+     * is covered end-to-end by the TP-63 itest check in the CRUDActionsTest actor module.
+     */
     @Test
     void registryHasNoGlobalInstaller() throws IOException {
-        String registry = resource("ui-react.yaml");
+        JsonNode templates = new ObjectMapper(new YAMLFactory()).readTree(resource("ui-react.yaml")).get("templates");
+        assertNotNull(templates, "ui-react.yaml must have a templates list");
+        assertTrue(templates.size() > 0, "ui-react.yaml must register templates");
 
-        assertFalse(registry.contains("setup-node-env"), "ui-react.yaml must not register setup-node-env.sh");
+        for (JsonNode entry : templates) {
+            for (String field : List.of("name", "pathExpression", "templateName")) {
+                String value = entry.path(field).asText("");
+                assertFalse(value.contains("setup-node-env.sh"),
+                        "registry entry `" + entry.path("name").asText() + "` must not reference setup-node-env.sh (" + field + ")");
+            }
+        }
         assertNull(ActorToolchainTemplatesTest.class.getResource("/actor/setup-node-env.sh.hbs"),
                 "actor/setup-node-env.sh.hbs must be deleted");
     }

@@ -146,9 +146,15 @@
             </plugin>
 
             <!--
-                Regeneration of a legacy actor directory: an untouched setup-node-env.sh tracked in
-                .generated-files-<actor> must be deleted (no template emits it anymore).
-                See change: project-local-toolchain (TP-63).
+                Regeneration of a legacy actor directory (TP-63): an untouched setup-node-env.sh tracked in
+                .generated-files-<actor> must be deleted, because no template emits it anymore.
+
+                - seed (initialize): simulates the pre-upgrade state, an unmodified installer plus its MD5 entry in the
+                  actor index. Only seeds when the target has no previous index, so an existing generation
+                  (non-clean build) is never overwritten.
+                - verify (generate-sources): runs right after judo-ui-generator-maven-plugin and BEFORE the
+                  frontend-maven-plugin pnpm steps, so a pnpm failure cannot hide this assertion. Executions of the same
+                  phase run in POM declaration order: keep this plugin between the generator and the frontend plugin.
             -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -162,17 +168,18 @@
                             <goal>run</goal>
                         </goals>
                         <configuration>
-                            <target>
-                                <mkdir dir="${generation-target}"/>
-                                <echo file="${generation-target}/setup-node-env.sh" append="false">#!/bin/bash&#10;# legacy installer seeded by the itest&#10;</echo>
-                                <checksum file="${generation-target}/setup-node-env.sh" algorithm="MD5" property="legacy.installer.md5"/>
-                                <echo file="${generation-target}/.generated-files-${actor}" append="false">setup-node-env.sh,${legacy.installer.md5}&#10;</echo>
+                            <target xmlns:unless="ant:unless">
+                                <available file="${generation-target}/.generated-files-${actor}" property="previous.index.exists"/>
+                                <mkdir dir="${generation-target}" unless:set="previous.index.exists"/>
+                                <echo file="${generation-target}/setup-node-env.sh" append="false" unless:set="previous.index.exists">#!/bin/bash&#10;# legacy installer seeded by the itest&#10;</echo>
+                                <checksum file="${generation-target}/setup-node-env.sh" algorithm="MD5" property="legacy.installer.md5" unless:set="previous.index.exists"/>
+                                <echo file="${generation-target}/.generated-files-${actor}" append="false" unless:set="previous.index.exists">setup-node-env.sh,${legacy.installer.md5}&#10;</echo>
                             </target>
                         </configuration>
                     </execution>
                     <execution>
                         <id>verify-legacy-installer-deleted</id>
-                        <phase>process-sources</phase>
+                        <phase>generate-sources</phase>
                         <goals>
                             <goal>run</goal>
                         </goals>
