@@ -145,6 +145,70 @@
                 </dependencies>
             </plugin>
 
+            <!--
+                Regeneration of a legacy actor directory (TP-63): an untouched setup-node-env.sh tracked in
+                .generated-files-<actor> must be deleted, because no template emits it anymore.
+
+                - seed (initialize): simulates the pre-upgrade state, an unmodified installer plus its MD5 entry in the
+                  actor index. Only seeds when the target has no previous index, so an existing generation
+                  (non-clean build) is never overwritten.
+                - verify (generate-sources): runs right after judo-ui-generator-maven-plugin and BEFORE the
+                  frontend-maven-plugin pnpm steps, so a pnpm failure cannot hide this assertion. Executions of the same
+                  phase run in POM declaration order: keep this plugin between the generator and the frontend plugin.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>seed-legacy-installer</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target xmlns:unless="ant:unless">
+                                <available file="${generation-target}/.generated-files-${actor}" property="previous.index.exists"/>
+                                <mkdir dir="${generation-target}" unless:set="previous.index.exists"/>
+                                <echo file="${generation-target}/setup-node-env.sh" append="false" unless:set="previous.index.exists">#!/bin/bash&#10;# legacy installer seeded by the itest&#10;</echo>
+                                <checksum file="${generation-target}/setup-node-env.sh" algorithm="MD5" property="legacy.installer.md5" unless:set="previous.index.exists"/>
+                                <echo file="${generation-target}/.generated-files-${actor}" append="false" unless:set="previous.index.exists">setup-node-env.sh,${legacy.installer.md5}&#10;</echo>
+                            </target>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>verify-legacy-installer-deleted</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <fail message="setup-node-env.sh must be deleted on regeneration">
+                                    <condition>
+                                        <available file="${generation-target}/setup-node-env.sh"/>
+                                    </condition>
+                                </fail>
+                                <loadfile property="actor.index" srcFile="${generation-target}/.generated-files-${actor}"/>
+                                <fail message="setup-node-env.sh must be gone from .generated-files-${actor}">
+                                    <condition>
+                                        <contains string="${actor.index}" substring="setup-node-env.sh"/>
+                                    </condition>
+                                </fail>
+                                <fail message="README.md must be generated and tracked in .generated-files-${actor}">
+                                    <condition>
+                                        <not>
+                                            <contains string="${actor.index}" substring="README.md,"/>
+                                        </not>
+                                    </condition>
+                                </fail>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
             <plugin>
                 <groupId>com.github.eirslett</groupId>
                 <artifactId>frontend-maven-plugin</artifactId>
