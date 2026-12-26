@@ -80,4 +80,28 @@ class IconImageWidgetTest {
     void rendersNoIconWhenNoneIsModeled() throws IOException {
         assertFalse(render().contains("<MdiIcon"));
     }
+
+    @Test
+    void wrapsIconInSubTheme() throws IOException {
+        setIcon("alert");
+        iconImage.setSubTheme("dark");
+
+        assertWrapped(render(), "<SubThemeWrapper subTheme=\"dark\"", "</SubThemeWrapper>");
+    }
+
+    @Test
+    void wrapsIconInComponentProxyWhenCustom() throws IOException {
+        setIcon("alert");
+        iconImage.setCustomImplementation(true);
+
+        String output = render();
+
+        assertWrapped(output, "<ComponentProxy", "</ComponentProxy>");
+        assertTrue(output.contains("(component=${ICON_KEY})"), output);
+    }
+
+    private static void assertWrapped(String output, String open, String close) {
+        int icon = output.indexOf("<MdiIcon path=\"alert\" />");
+        assertTrue(output.contains(open) && output.indexOf(open) < icon && icon < output.indexOf(close), output);
+    }
 }
