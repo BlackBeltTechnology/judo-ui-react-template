@@ -1,5 +1,6 @@
 {{> fragment.header.hbs }}
 import type { Theme } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 
 export const mainContainerPadding = {
   marginTop: (theme: Theme) => theme.spacing(3),
@@ -7,4 +8,47 @@ export const mainContainerPadding = {
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
+};
+
+export const filterPanelStyles = {
+  container: (theme: Theme) => ({
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: 2,
+    padding: 2,
+    marginBottom: 2,
+    borderRadius: '4px',
+    border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}`,
+    backgroundColor: alpha(theme.palette.primary.main, 0.06),
+    transition: theme.transitions.create('border-color', { duration: theme.transitions.duration.short }),
+    '&:hover': {
+      borderColor: alpha(theme.palette.primary.main, 0.24),
+    },
+  }),
+  // as high as a filter input, below its floating label
+  iconContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    flexShrink: 0,
+    height: 32,
+    marginTop: 2,
+  },
+  icon: {
+    color: 'primary.main',
+    fontSize: 28,
+  },
+  filters: {
+    flex: 1,
+    minWidth: 0,
+  },
+  toggleButton: (theme: Theme) => ({
+    fontSize: 18,
+    color: 'primary.main',
+    border: `1px solid ${alpha(theme.palette.primary.main, 0.24)}`,
+    backgroundColor: alpha(theme.palette.primary.main, 0.12),
+    '&:hover': {
+      borderColor: alpha(theme.palette.primary.main, 0.4),
+      backgroundColor: alpha(theme.palette.primary.main, 0.2),
+    },
+  }),
 };
