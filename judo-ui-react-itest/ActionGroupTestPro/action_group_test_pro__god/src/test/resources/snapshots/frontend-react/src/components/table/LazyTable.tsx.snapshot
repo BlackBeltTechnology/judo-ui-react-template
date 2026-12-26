@@ -127,6 +127,8 @@ interface LazyTableProps<T extends GridValidRowModel, TStored extends GridValidR
   actionsColumnWidth?: number;
   annotations?: string[];
   containerIsForm?: boolean;
+  collapsibleFilters?: boolean;
+  collapsibleFiltersMaxCols?: number;
 }
 
 export function LazyTable<T extends GridValidRowModel, TStored extends T, S extends QueryCustomizer<T>>(
@@ -177,6 +179,8 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
     actionsColumnWidth,
     annotations = [],
     containerIsForm,
+    collapsibleFilters,
+    collapsibleFiltersMaxCols,
   } = props;
 
   const apiRef = useGridApiRef();
@@ -679,6 +683,8 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         filtersSerializer={filtersSerializer}
         tableFilterOptions={tableFilterOptions}
         onFiltersChange={handleFiltersChange}
+        collapsible={collapsibleFilters}
+        maxFirstRowCols={collapsibleFiltersMaxCols}
       ></FixedTableFilters>
       <StripedDataGrid
         apiRef={apiRef as unknown as any}

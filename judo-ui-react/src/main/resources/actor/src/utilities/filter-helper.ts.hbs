@@ -650,3 +650,21 @@ export const deserializeFilters = <T,>(filters: Filter[], serializer: Serializer
     },
   }));
 };
+
+/**
+ * Splits the fixed filters of a table into the always visible row and the ones behind the toggle.
+ * Below the `md` breakpoint every filter is full width, so only the first one stays visible.
+ */
+export function splitFixedFilters<T extends Pick<FilterOption, 'col'>>(
+  filters: T[],
+  maxFirstRowCols: number,
+  isMdUp: boolean,
+): { firstRow: T[]; additional: T[] } {
+  let usedCols = 0;
+  const overflowIndex = filters.findIndex((filter, index) => {
+    usedCols += filter.col ?? 3;
+    return index > 0 && (!isMdUp || usedCols > maxFirstRowCols);
+  });
+  const firstRowLength = overflowIndex === -1 ? filters.length : overflowIndex;
+  return { firstRow: filters.slice(0, firstRowLength), additional: filters.slice(firstRowLength) };
+}
