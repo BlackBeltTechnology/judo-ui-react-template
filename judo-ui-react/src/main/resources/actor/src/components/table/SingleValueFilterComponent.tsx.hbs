@@ -23,6 +23,7 @@ export interface SingleValueFilterComponentProps<T> {
   col: number;
   icon?: string;
   enumValues?: Array<FilterEnumValue>;
+  hidden?: boolean;
 }
 
 export const SingleValueFilterComponent: FC<SingleValueFilterComponentProps<any>> = ({
@@ -35,6 +36,7 @@ export const SingleValueFilterComponent: FC<SingleValueFilterComponentProps<any>
   col,
   icon,
   enumValues,
+  hidden,
 }) => {
   const { t } = useTranslation();
   const fallbackFilter: Filter = buildFilter(filterType, operator, attributeName as string, null, label, icon);
@@ -95,7 +97,7 @@ export const SingleValueFilterComponent: FC<SingleValueFilterComponentProps<any>
   }, [inputValue]); // Re-run when inputValue changes
 
   return (
-    <Grid size={ { xs: 12, md: col } }>
+    <Grid size={ { xs: 12, md: col } } hidden={hidden}>
       {(() => {
         switch (filter.filterOption.filterType) {
           case FilterType.boolean:

@@ -14,7 +14,7 @@ import {
   filterByEnumerationOperation,
   filterByNumericOperation,
   filterByStringOperation,
-  splitFixedFilters,
+  countFirstRowFilters,
 } from '~/utilities/filter-helper';
 
 enum TestEnum {
@@ -480,8 +480,8 @@ function createEnumerationFilter<T extends { [key: string]: string }>(
   };
 }
 
-// The same cases are tested in judo-frontend-runtime (split-fixed-filters.test.ts): both frontends split alike.
-describe('splitFixedFilters', () => {
+// The same cases are tested in judo-frontend-runtime (fixed-filter-layout.test.ts): both frontends lay them out alike.
+describe('countFirstRowFilters', () => {
   it.each([
     { name: 'no filters', cols: [], maxCols: 12, isMdUp: true, visible: 0 },
     { name: 'all fit', cols: [4, 4], maxCols: 12, isMdUp: true, visible: 2 },
@@ -494,11 +494,6 @@ describe('splitFixedFilters', () => {
     { name: 'small screen', cols: [2, 2], maxCols: 12, isMdUp: false, visible: 1 },
     { name: 'small screen, single filter', cols: [4], maxCols: 12, isMdUp: false, visible: 1 },
   ])('$name', ({ cols, maxCols, isMdUp, visible }) => {
-    const filters = cols.map((col) => ({ col }));
-
-    const { firstRow, additional } = splitFixedFilters(filters, maxCols, isMdUp);
-
-    expect(firstRow).toEqual(filters.slice(0, visible));
-    expect(additional).toEqual(filters.slice(visible));
+    expect(countFirstRowFilters(cols.map((col) => ({ col })), maxCols, isMdUp)).toBe(visible);
   });
 });

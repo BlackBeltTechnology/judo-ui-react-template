@@ -1,7 +1,6 @@
 {{> fragment.header.hbs }}
 
 import Box from '@mui/material/Box';
-import Collapse from '@mui/material/Collapse';
 import Grid from '@mui/material/Grid';
 import IconButton from '@mui/material/IconButton';
 import { useTheme } from '@mui/material/styles';
@@ -16,7 +15,7 @@ import { filterPanelStyles } from '~/theme/extras';
 import {
   type FiltersSerializer,
   getOperationFromFilterOperationType,
-  splitFixedFilters,
+  countFirstRowFilters,
 } from '~/utilities';
 import { SingleValueFilterComponent } from '~/components/table/SingleValueFilterComponent';
 
@@ -40,12 +39,13 @@ export function FixedTableFilters<T extends GridValidRowModel, TStored extends T
   const { t } = useTranslation();
   const isMdUp = useMediaQuery(theme.breakpoints.up('md'));
   const [expanded, setExpanded] = useState(false);
-  const additionalFiltersId = useId();
+  const filtersId = useId();
   const fixedTableFilterOptions = tableFilterOptions.filter(f => f.alwaysShown);
 
-  const renderFilters = (options: FilterOption[]) => (
-    <Grid container spacing={2} alignItems="flex-end">
-      {options.map((f) => (
+  // hidden filters stay in place: moving them between containers would drop text that is still being typed
+  const renderFilters = (visibleCount: number) => (
+    <Grid container spacing={2} alignItems="flex-end" id={filtersId}>
+      {fixedTableFilterOptions.map((f, index) => (
         <SingleValueFilterComponent
           key={f.id}
           attributeName={f.attributeName as keyof T}
@@ -57,6 +57,7 @@ export function FixedTableFilters<T extends GridValidRowModel, TStored extends T
           col={f.col ?? 3}
           icon={f.icon}
           enumValues={f.enumValues}
+          hidden={index >= visibleCount}
         />
       ))}
     </Grid>
@@ -67,10 +68,11 @@ export function FixedTableFilters<T extends GridValidRowModel, TStored extends T
   }
 
   if (!collapsible) {
-    return renderFilters(fixedTableFilterOptions);
+    return renderFilters(fixedTableFilterOptions.length);
   }
 
-  const { firstRow, additional } = splitFixedFilters(fixedTableFilterOptions, maxFirstRowCols, isMdUp);
+  const firstRowCount = countFirstRowFilters(fixedTableFilterOptions, maxFirstRowCols, isMdUp);
+  const hasAdditional = firstRowCount < fixedTableFilterOptions.length;
   const toggleLabel = expanded
     ? t('judo.component.filter.collapse', { defaultValue: 'Collapse filters' })
     : t('judo.component.filter.expand', { defaultValue: 'Expand filters' });
@@ -81,21 +83,16 @@ export function FixedTableFilters<T extends GridValidRowModel, TStored extends T
         <MdiIcon path="magnify" sx={filterPanelStyles.icon} />
       </Box>
       <Box sx={filterPanelStyles.filters}>
-        {renderFilters(firstRow)}
-        {additional.length > 0 && (
-          <Collapse in={expanded} id={additionalFiltersId}>
-            <Box sx={filterPanelStyles.additionalFilters}>{renderFilters(additional)}</Box>
-          </Collapse>
-        )}
+        {renderFilters(expanded ? fixedTableFilterOptions.length : firstRowCount)}
       </Box>
-      {additional.length > 0 && (
+      {hasAdditional && (
         <Box sx={filterPanelStyles.iconContainer}>
           <IconButton
             size="small"
             title={toggleLabel}
             aria-label={toggleLabel}
             aria-expanded={expanded}
-            aria-controls={additionalFiltersId}
+            aria-controls={filtersId}
             onClick={() => setExpanded((prev) => !prev)}
             sx={filterPanelStyles.toggleButton}
           >
