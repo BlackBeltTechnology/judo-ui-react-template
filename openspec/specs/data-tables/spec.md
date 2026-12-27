@@ -105,6 +105,17 @@ When the MUI license is Pro and `useInlineColumnFilters` is enabled, inline colu
 - **WHEN** a filter has `alwaysShown = true`
 - **THEN** the filter renders inline above the table
 
+#### Scenario: Collapsible always-shown filters
+
+- **WHEN** the always-shown filters need more than `collapsibleFiltersMaxCols` grid columns (default 12), or there is more than one below the `md` breakpoint
+- **THEN** the filters that fit stay visible in model order (always at least one, exactly one below `md`) and a toggle expands or collapses the rest
+- **AND** a collapsed filter keeps its value and stays applied
+
+#### Scenario: Collapsing switched off
+
+- **WHEN** a table gets `collapsibleFilters={false}`
+- **THEN** every always-shown filter renders in a plain grid without a panel or a toggle
+
 #### Scenario: Inline column filters (Pro)
 
 - **WHEN** the MUI license is Pro and `useInlineColumnFilters = true`

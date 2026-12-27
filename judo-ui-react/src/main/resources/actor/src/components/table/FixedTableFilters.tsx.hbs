@@ -1,12 +1,21 @@
 {{> fragment.header.hbs }}
 
+import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
+import IconButton from '@mui/material/IconButton';
+import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { GridValidRowModel } from '@mui/x-data-grid{{ getMUIDataGridPlanSuffix }}';
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Filter, FilterOption } from '~/components-api';
+import { MdiIcon } from '~/components/MdiIcon';
 import type { QueryCustomizer } from '~/services/data-api/common/QueryCustomizer';
+import { filterPanelStyles } from '~/theme/extras';
 import {
   type FiltersSerializer,
   getOperationFromFilterOperationType,
+  countFirstRowFilters,
 } from '~/utilities';
 import { SingleValueFilterComponent } from '~/components/table/SingleValueFilterComponent';
 
@@ -16,38 +25,81 @@ interface FixedTableFiltersProps<T extends GridValidRowModel, TStored extends Gr
   ownerData?: any;
   filtersSerializer: FiltersSerializer;
   onFiltersChange: (newFilters: Filter[]) => void;
+  /** Shows one row of filters and hides the rest behind a toggle; `false` always shows every filter. */
+  collapsible?: boolean;
+  /** Grid columns available in the always visible row. */
+  maxFirstRowCols?: number;
 }
 
 export function FixedTableFilters<T extends GridValidRowModel, TStored extends T, S extends QueryCustomizer<T>>(
   props: FixedTableFiltersProps<T, TStored>,
 ) {
-  const { tableFilterOptions, filters, ownerData, filtersSerializer, onFiltersChange } = props;
+  const { tableFilterOptions, filters, onFiltersChange, collapsible = true, maxFirstRowCols = 12 } = props;
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const isMdUp = useMediaQuery(theme.breakpoints.up('md'));
+  const [expanded, setExpanded] = useState(false);
+  const filtersId = useId();
   const fixedTableFilterOptions = tableFilterOptions.filter(f => f.alwaysShown);
 
-  if (fixedTableFilterOptions.length > 0) {
-    return (
-      <Grid container>
-        <Grid size={12}>
-          <Grid container spacing={2} alignItems="flex-end">
-            {fixedTableFilterOptions.map((f) => (
-              <SingleValueFilterComponent
-                key={f.id}
-                attributeName={f.attributeName as keyof T}
-                filterType={f.filterType}
-                operator={getOperationFromFilterOperationType(f, f.defaultOperationType)}
-                filters={filters}
-                onFiltersChange={onFiltersChange}
-                label={f.label ?? ''}
-                col={f.col ?? 3}
-                icon={f.icon}
-                enumValues={f.enumValues}
-              />
-            ))}
-          </Grid>
-        </Grid>
-      </Grid>
-    );
-  } else {
-    return (<></>)
+  // hidden filters stay in place: moving them between containers would drop text that is still being typed
+  const renderFilters = (visibleCount: number) => (
+    <Grid container spacing={2} alignItems="flex-end" id={filtersId}>
+      {fixedTableFilterOptions.map((f, index) => (
+        <SingleValueFilterComponent
+          key={f.id}
+          attributeName={f.attributeName as keyof T}
+          filterType={f.filterType}
+          operator={getOperationFromFilterOperationType(f, f.defaultOperationType)}
+          filters={filters}
+          onFiltersChange={onFiltersChange}
+          label={f.label ?? ''}
+          col={f.col ?? 3}
+          icon={f.icon}
+          enumValues={f.enumValues}
+          hidden={index >= visibleCount}
+        />
+      ))}
+    </Grid>
+  );
+
+  if (fixedTableFilterOptions.length === 0) {
+    return (<></>);
   }
+
+  if (!collapsible) {
+    return renderFilters(fixedTableFilterOptions.length);
+  }
+
+  const firstRowCount = countFirstRowFilters(fixedTableFilterOptions, maxFirstRowCols, isMdUp);
+  const hasAdditional = firstRowCount < fixedTableFilterOptions.length;
+  const toggleLabel = expanded
+    ? t('judo.component.filter.collapse', { defaultValue: 'Collapse filters' })
+    : t('judo.component.filter.expand', { defaultValue: 'Expand filters' });
+
+  return (
+    <Box sx={filterPanelStyles.container}>
+      <Box sx={filterPanelStyles.iconContainer}>
+        <MdiIcon path="magnify" sx={filterPanelStyles.icon} />
+      </Box>
+      <Box sx={filterPanelStyles.filters}>
+        {renderFilters(expanded ? fixedTableFilterOptions.length : firstRowCount)}
+      </Box>
+      {hasAdditional && (
+        <Box sx={filterPanelStyles.iconContainer}>
+          <IconButton
+            size="small"
+            title={toggleLabel}
+            aria-label={toggleLabel}
+            aria-expanded={expanded}
+            aria-controls={filtersId}
+            onClick={() => setExpanded((prev) => !prev)}
+            sx={filterPanelStyles.toggleButton}
+          >
+            <MdiIcon path={expanded ? 'menu-up' : 'menu-down'} />
+          </IconButton>
+        </Box>
+      )}
+    </Box>
+  );
 }
