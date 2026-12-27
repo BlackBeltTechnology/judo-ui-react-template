@@ -20,22 +20,26 @@ export function DebouncedTextField({
   const [localValue, setLocalValue] = useState<string>(value as string ?? '');
   const latestValueRef = useRef<string | null>(value as string ?? null);
 
+  // One debounce per input that calls the latest callback: a new one on every render would drop the value that is being typed
+  const onDebouncedChangeRef = useRef(onDebouncedChange);
+  onDebouncedChangeRef.current = onDebouncedChange;
+  const debouncedOnChange = useMemo(
+    () =>
+      debounce((newValue: string | null) => {
+        onDebouncedChangeRef.current(newValue);
+      }, debounceInputs),
+    [],
+  );
+
   // Sync local state when external value changes (e.g., from server refresh)
   useEffect(() => {
     const externalValue = value as string ?? '';
     if (externalValue !== localValue) {
+      debouncedOnChange.clear();
       setLocalValue(externalValue);
       latestValueRef.current = externalValue || null;
     }
   }, [value]);
-
-  const debouncedOnChange = useMemo(
-    () =>
-      debounce((newValue: string | null) => {
-        onDebouncedChange(newValue);
-      }, debounceInputs),
-    [onDebouncedChange],
-  );
 
   // Cleanup debounce on unmount
   useEffect(() => {
