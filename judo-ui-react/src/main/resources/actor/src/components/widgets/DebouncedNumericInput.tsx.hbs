@@ -23,20 +23,24 @@ export function DebouncedNumericInput<BaseType = InputAttributes>(props: Debounc
   const [localValue, setLocalValue] = useState<string | number | null | undefined>(value);
   const latestValuesRef = useRef<NumberFormatValues | null>(null);
 
-  // Sync local state when external value changes (e.g., from server refresh)
-  useEffect(() => {
-    if (value !== localValue) {
-      setLocalValue(value);
-    }
-  }, [value]);
-
+  // One debounce per input that calls the latest callback: a new one on every render would drop the value that is being typed
+  const onDebouncedValueChangeRef = useRef(onDebouncedValueChange);
+  onDebouncedValueChangeRef.current = onDebouncedValueChange;
   const debouncedOnValueChange = useMemo(
     () =>
       debounce((values: NumberFormatValues, sourceInfo: SourceInfo) => {
-        onDebouncedValueChange(values, sourceInfo);
+        onDebouncedValueChangeRef.current(values, sourceInfo);
       }, debounceInputs),
-    [onDebouncedValueChange],
+    [],
   );
+
+  // Sync local state when external value changes (e.g., from server refresh)
+  useEffect(() => {
+    if (value !== localValue) {
+      debouncedOnValueChange.clear();
+      setLocalValue(value);
+    }
+  }, [value]);
 
   // Cleanup debounce on unmount
   useEffect(() => {
