@@ -14,6 +14,7 @@ import {
   filterByEnumerationOperation,
   filterByNumericOperation,
   filterByStringOperation,
+  countFirstRowFilters,
 } from '~/utilities/filter-helper';
 
 enum TestEnum {
@@ -478,3 +479,21 @@ function createEnumerationFilter<T extends { [key: string]: string }>(
     },
   };
 }
+
+// The same cases are tested in judo-frontend-runtime (fixed-filter-layout.test.ts): both frontends lay them out alike.
+describe('countFirstRowFilters', () => {
+  it.each([
+    { name: 'no filters', cols: [], maxCols: 12, isMdUp: true, visible: 0 },
+    { name: 'all fit', cols: [4, 4], maxCols: 12, isMdUp: true, visible: 2 },
+    { name: 'exactly full row', cols: [4, 4, 4], maxCols: 12, isMdUp: true, visible: 3 },
+    { name: 'one too many', cols: [4, 4, 4, 4], maxCols: 12, isMdUp: true, visible: 3 },
+    { name: 'smaller first row', cols: [4, 4, 4], maxCols: 8, isMdUp: true, visible: 2 },
+    { name: 'first filter wider than the row', cols: [6, 4], maxCols: 3, isMdUp: true, visible: 1 },
+    { name: 'full width filters', cols: [12, 12, 12], maxCols: 12, isMdUp: true, visible: 1 },
+    { name: 'a later narrow filter keeps its place', cols: [6, 8, 2], maxCols: 12, isMdUp: true, visible: 1 },
+    { name: 'small screen', cols: [2, 2], maxCols: 12, isMdUp: false, visible: 1 },
+    { name: 'small screen, single filter', cols: [4], maxCols: 12, isMdUp: false, visible: 1 },
+  ])('$name', ({ cols, maxCols, isMdUp, visible }) => {
+    expect(countFirstRowFilters(cols.map((col) => ({ col })), maxCols, isMdUp)).toBe(visible);
+  });
+});
