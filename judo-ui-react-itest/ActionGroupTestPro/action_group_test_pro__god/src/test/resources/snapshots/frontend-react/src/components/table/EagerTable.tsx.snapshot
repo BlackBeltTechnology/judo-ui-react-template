@@ -41,6 +41,7 @@ import {
   FixedTableFilters,
   RowHighlightLegend,
   StripedDataGrid,
+  useStableSlot,
 } from '~/components/table';
 import { Filter, FilterOption } from '~/components-api';
 import { basePageSizeOptions, baseTableConfig } from '~/config';
@@ -431,7 +432,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
     additionalToolbarActions = {};
   }
 
-  const AdditionalToolbarActions = () => {
+  const renderAdditionalToolbarActions = () => {
     return (
       <>
         {Object.keys(additionalToolbarActions).map((key) => {
@@ -561,7 +562,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
         paginationModel={paginationModel}
         onPaginationModelChange={setPaginationModel}
         slots={{
-          toolbar: () => (
+          toolbar: useStableSlot(() => (
             <GridToolbarContainer sx={{ justifyContent: 'flex-start' }}>
               {toolBarActions.map((toolBarAction: ToolBarActionProps<T>) =>
                 actions[toolBarAction.name] &&
@@ -669,10 +670,10 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
                   </Tooltip>
                 ) : null,
               )}
-              {<AdditionalToolbarActions />}
+              {renderAdditionalToolbarActions()}
               <div>{/* Placeholder */}</div>
             </GridToolbarContainer>
-          ),
+          )),
         }}
       />
       {validationError ? (
