@@ -30,7 +30,8 @@ import {
   StripedDataGrid,
   columnsActionCalculator,
   RowHighlightLegend,
-  FixedTableFilters
+  FixedTableFilters,
+  useStableSlot,
 } from '~/components/table';
 import { useConfirmDialog } from '~/components/dialog';
 import { basePageSizeOptions, baseTableConfig, filterDebounceMs } from '~/config';
@@ -588,7 +589,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
     additionalToolbarActions = {};
   }
 
-  const AdditionalToolbarActions = () => {
+  const renderAdditionalToolbarActions = () => {
     return <>
       { Object.keys(additionalToolbarActions).map((key) => {
         const AdditionalButton = additionalToolbarActions[key];
@@ -732,7 +733,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         filterDebounceMs={filterDebounceMs}
         rowCount={rowsPerPage}
         slots={ {
-          toolbar: () => (
+          toolbar: useStableSlot(() => (
             <GridToolbarContainer sx={ { justifyContent: 'flex-start' } }>
               {
                 toolBarActions.map( (toolBarAction: ToolBarActionProps<T>) => actions[toolBarAction.name] && toolBarAction.enabled(data, selectionModel, getSelectedRows(), ownerData, isFormUpdateable) ? (
@@ -821,11 +822,11 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
                     </span>
                   </Tooltip>
                 ) : null)}
-                {<AdditionalToolbarActions />}
+                {renderAdditionalToolbarActions()}
                 <div>{/* Placeholder */}</div>
             </GridToolbarContainer>
-          ),
-          pagination: () => (
+          )),
+          pagination: useStableSlot(() => (
             <CustomTablePagination
               pageSizeOptions={pageSizeOptions}
               setPageSize={setPageSize}
@@ -836,7 +837,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
               rowPerPage={rowsPerPage}
               totalCount={showTotalCount ? totalCount : undefined}
             />
-          ),
+          )),
         } }
       />
       {{> actor/src/fragments/table/error-feedback.fragment.hbs }}
