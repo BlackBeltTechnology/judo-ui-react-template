@@ -4,6 +4,8 @@ import TextField from '@mui/material/TextField';
 import type { TextFieldProps } from '@mui/material/TextField';
 import { debounce } from '@mui/material/utils';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ChangeEvent, FocusEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { debounceInputs } from '~/config';
 
 export type DebouncedTextFieldProps = Omit<TextFieldProps, 'onChange'> & {
@@ -15,6 +17,7 @@ export function DebouncedTextField({
   value,
   onDebouncedChange,
   annotations,
+  onBlur,
   ...rest
 }: DebouncedTextFieldProps) {
   const [localValue, setLocalValue] = useState<string>(value as string ?? '');
@@ -23,9 +26,13 @@ export function DebouncedTextField({
   // One debounce per input that calls the latest callback: a new one on every render would drop the value that is being typed
   const onDebouncedChangeRef = useRef(onDebouncedChange);
   onDebouncedChangeRef.current = onDebouncedChange;
+  const onBlurRef = useRef(onBlur);
+  onBlurRef.current = onBlur;
+  const pendingRef = useRef(false);
   const debouncedOnChange = useMemo(
     () =>
       debounce((newValue: string | null) => {
+        pendingRef.current = false;
         onDebouncedChangeRef.current(newValue);
       }, debounceInputs),
     [],
@@ -36,6 +43,7 @@ export function DebouncedTextField({
     const externalValue = value as string ?? '';
     if (externalValue !== localValue) {
       debouncedOnChange.clear();
+      pendingRef.current = false;
       setLocalValue(externalValue);
       latestValueRef.current = externalValue || null;
     }
@@ -48,13 +56,24 @@ export function DebouncedTextField({
     };
   }, [debouncedOnChange]);
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const newValue = event.target.value;
     const realValue = newValue.length === 0 ? null : newValue;
 
     setLocalValue(newValue);
     latestValueRef.current = realValue;
+    pendingRef.current = true;
     debouncedOnChange(realValue);
+  };
+
+  // Clicking a button right after typing: store the value now, so that the action and the blur handler already get it
+  const handleBlur = (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (pendingRef.current) {
+      pendingRef.current = false;
+      debouncedOnChange.clear();
+      flushSync(() => onDebouncedChangeRef.current(latestValueRef.current));
+    }
+    onBlurRef.current?.(event);
   };
 
   return (
@@ -62,6 +81,7 @@ export function DebouncedTextField({
       {...rest}
       value={localValue}
       onChange={handleChange}
+      onBlur={handleBlur}
     />
   );
 }

@@ -4,6 +4,8 @@ import type { InputAttributes, NumericFormatProps, NumberFormatValues, SourceInf
 import { NumericFormat } from 'react-number-format';
 import { debounce } from '@mui/material/utils';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { FocusEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { debounceInputs } from '~/config';
 import { useL10N } from '~/l10n/l10n-context';
 import { decimalSeparators, thousandSeparator } from '~/l10n/separators';
@@ -17,18 +19,21 @@ export interface AdditionalDebouncedNumericInputProps {
 export type DebouncedNumericInputProps<BaseType = InputAttributes> = Omit<NumericFormatProps<BaseType>, 'onValueChange'> & AdditionalDebouncedNumericInputProps;
 
 export function DebouncedNumericInput<BaseType = InputAttributes>(props: DebouncedNumericInputProps<BaseType>) {
-  const { formatValue, annotations, onDebouncedValueChange, value, ...rest } = props;
+  const { formatValue, annotations, onDebouncedValueChange, value, onBlur, ...rest } = props;
   const { locale: l10nLocale } = useL10N();
 
   const [localValue, setLocalValue] = useState<string | number | null | undefined>(value);
-  const latestValuesRef = useRef<NumberFormatValues | null>(null);
+  const pendingRef = useRef<{ values: NumberFormatValues; sourceInfo: SourceInfo } | null>(null);
 
   // One debounce per input that calls the latest callback: a new one on every render would drop the value that is being typed
   const onDebouncedValueChangeRef = useRef(onDebouncedValueChange);
   onDebouncedValueChangeRef.current = onDebouncedValueChange;
+  const onBlurRef = useRef(onBlur);
+  onBlurRef.current = onBlur;
   const debouncedOnValueChange = useMemo(
     () =>
       debounce((values: NumberFormatValues, sourceInfo: SourceInfo) => {
+        pendingRef.current = null;
         onDebouncedValueChangeRef.current(values, sourceInfo);
       }, debounceInputs),
     [],
@@ -38,6 +43,7 @@ export function DebouncedNumericInput<BaseType = InputAttributes>(props: Debounc
   useEffect(() => {
     if (value !== localValue) {
       debouncedOnValueChange.clear();
+      pendingRef.current = null;
       setLocalValue(value);
     }
   }, [value]);
@@ -51,8 +57,19 @@ export function DebouncedNumericInput<BaseType = InputAttributes>(props: Debounc
 
   const handleValueChange = (values: NumberFormatValues, sourceInfo: SourceInfo) => {
     setLocalValue(values.value);
-    latestValuesRef.current = values;
+    pendingRef.current = { values, sourceInfo };
     debouncedOnValueChange(values, sourceInfo);
+  };
+
+  // Clicking a button right after typing: store the value now, so that the action and the blur handler already get it
+  const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
+    const pending = pendingRef.current;
+    if (pending) {
+      pendingRef.current = null;
+      debouncedOnValueChange.clear();
+      flushSync(() => onDebouncedValueChangeRef.current(pending.values, pending.sourceInfo));
+    }
+    onBlurRef.current?.(event);
   };
 
   const propsExpanded: NumericFormatProps<BaseType> = {
@@ -65,6 +82,7 @@ export function DebouncedNumericInput<BaseType = InputAttributes>(props: Debounc
       {...propsExpanded}
       value={localValue}
       onValueChange={handleValueChange}
+      onBlur={handleBlur}
       decimalSeparator={decimalSeparators[l10nLocale]}
       thousandSeparator={formatValue ? thousandSeparator[l10nLocale] : undefined}
     />
