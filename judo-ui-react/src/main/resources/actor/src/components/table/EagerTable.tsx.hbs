@@ -28,6 +28,7 @@ import {
   ContextMenuApi,
   StripedDataGrid,
   columnsActionCalculator,
+  useStableSlot,
 } from '~/components/table';
 import { RowHighlightLegend, FixedTableFilters } from '~/components/table';
 import { useConfirmDialog } from '~/components/dialog';
@@ -422,7 +423,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
     additionalToolbarActions = {};
   }
 
-  const AdditionalToolbarActions = () => {
+  const renderAdditionalToolbarActions = () => {
     return <>
       { Object.keys(additionalToolbarActions).map((key) => {
         const AdditionalButton = additionalToolbarActions[key];
@@ -569,7 +570,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
         paginationModel={paginationModel}
         onPaginationModelChange={setPaginationModel}
         slots={ {
-          toolbar: () => (
+          toolbar: useStableSlot(() => (
             <GridToolbarContainer sx={ { justifyContent: 'flex-start' } }>
               {
                 toolBarActions.map( (toolBarAction: ToolBarActionProps<T>) => actions[toolBarAction.name] && toolBarAction.enabled(data, selectionModel, getSelectedRows(), ownerData, isFormUpdateable, rowModesModel) ? (
@@ -655,10 +656,10 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
                     </span>
                   </Tooltip>
                 ) : null)}
-                {<AdditionalToolbarActions />}
+                {renderAdditionalToolbarActions()}
                 <div>{/* Placeholder */}</div>
             </GridToolbarContainer>
-          ),
+          )),
         } }
       />
       {{> actor/src/fragments/table/error-feedback.fragment.hbs }}

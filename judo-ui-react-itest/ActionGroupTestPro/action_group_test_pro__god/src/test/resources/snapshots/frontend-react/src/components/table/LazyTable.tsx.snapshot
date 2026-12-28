@@ -53,6 +53,7 @@ import {
   FixedTableFilters,
   RowHighlightLegend,
   StripedDataGrid,
+  useStableSlot,
 } from '~/components/table';
 import { Filter, FilterOption } from '~/components-api';
 import { basePageSizeOptions, baseTableConfig, filterDebounceMs } from '~/config';
@@ -611,7 +612,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
     additionalToolbarActions = {};
   }
 
-  const AdditionalToolbarActions = () => {
+  const renderAdditionalToolbarActions = () => {
     return (
       <>
         {Object.keys(additionalToolbarActions).map((key) => {
@@ -741,7 +742,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         filterDebounceMs={filterDebounceMs}
         rowCount={rowsPerPage}
         slots={{
-          toolbar: () => (
+          toolbar: useStableSlot(() => (
             <GridToolbarContainer sx={{ justifyContent: 'flex-start' }}>
               {toolBarActions.map((toolBarAction: ToolBarActionProps<T>) =>
                 actions[toolBarAction.name] &&
@@ -844,11 +845,11 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
                   </Tooltip>
                 ) : null,
               )}
-              {<AdditionalToolbarActions />}
+              {renderAdditionalToolbarActions()}
               <div>{/* Placeholder */}</div>
             </GridToolbarContainer>
-          ),
-          pagination: () => (
+          )),
+          pagination: useStableSlot(() => (
             <CustomTablePagination
               pageSizeOptions={pageSizeOptions}
               setPageSize={setPageSize}
@@ -859,7 +860,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
               rowPerPage={rowsPerPage}
               totalCount={showTotalCount ? totalCount : undefined}
             />
-          ),
+          )),
         }}
       />
       {validationError ? (
