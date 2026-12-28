@@ -1,0 +1,44 @@
+import { describe, expect, it, vi } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { ComponentProps } from 'react';
+import type { GridCell, GridValidRowModel } from '@mui/x-data-grid{{ getMUIDataGridPlanSuffix }}';
+import { TableTestIdProvider, TestIdCell } from './TableTestIdSlots';
+
+vi.mock('@mui/x-data-grid{{ getMUIDataGridPlanSuffix }}', () => ({
+  GridRow: () => null,
+  GridFilterPanel: () => null,
+  GridLoadingOverlay: () => null,
+  GridCell: (props: { 'data-testid': string }) => <div data-testid={props['data-testid']} />,
+}));
+
+describe('table cell identity fallback', () => {
+  const row: GridValidRowModel = { name: 'anonymous' };
+  const cell: ComponentProps<typeof GridCell> = {
+    row,
+    rowId: 'mui-row',
+    rowNode: { id: 'mui-row', depth: 0, type: 'leaf', parent: '', groupingKey: null },
+    column: { field: 'name', computedWidth: 100 },
+    align: 'left',
+    colIndex: 0,
+    width: 100,
+    isNotVisible: false,
+    pinnedPosition: 0,
+    showLeftBorder: false,
+    showRightBorder: false,
+  };
+
+  it('uses the first data index, not the sorted grid position or MUI row id', () => {
+    const data: GridValidRowModel[] = [{ id: 'other' }, row, row];
+    const html = renderToStaticMarkup(
+      <TableTestIdProvider tableTestId="table" data={data}><TestIdCell {...cell} /></TableTestIdProvider>,
+    );
+    expect(html).toContain('data-testid="table::table::row::idx-1::cell::name"');
+  });
+
+  it('preserves indexOf fallback for rows absent from data', () => {
+    const html = renderToStaticMarkup(
+      <TableTestIdProvider tableTestId="table" data={[]}><TestIdCell {...cell} /></TableTestIdProvider>,
+    );
+    expect(html).toContain('data-testid="table::table::row::idx--1::cell::name"');
+  });
+});
