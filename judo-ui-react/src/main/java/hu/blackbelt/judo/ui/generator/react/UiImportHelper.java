@@ -51,6 +51,7 @@ public class UiImportHelper {
             Map.entry("flex", Set.of("Typography")),
             Map.entry("link", Set.of()),
             Map.entry("numericinput", Set.of("TextField", "InputAdornment")),
+            Map.entry("passwordinput", Set.of("InputAdornment")),
             Map.entry("spacer", Set.of()),
             Map.entry("checkbox", Set.of("TextField", "MenuItem", "InputAdornment", "FormGroup", "FormControlLabel", "Checkbox", "FormControl", "FormHelperText")),
             Map.entry("tabcontroller", Set.of()),
