@@ -550,6 +550,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
         rowSelectionModel={selectionModel}
         onRowSelectionModelChange={handleOnSelection}
         keepNonExistentRowsSelected
+        disableRowSelectionExcludeModel
         onRowClick={async (params: GridRowParams<TStored>) => {
           return !(rowModesModel[params.row.__identifier]?.mode === GridRowModes.Edit) && onRowClick
             ? await onRowClick(params.row, containerIsForm)
