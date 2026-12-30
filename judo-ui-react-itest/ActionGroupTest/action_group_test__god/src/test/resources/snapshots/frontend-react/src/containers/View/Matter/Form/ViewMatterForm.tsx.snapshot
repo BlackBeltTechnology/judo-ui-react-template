@@ -108,10 +108,12 @@ export default function ViewMatterForm(props: ViewMatterFormProps) {
     return typeOptions;
   }, [actions.filterTypeOptions]);
   const autoFocusInputRef = useRef<any>(null);
+  // The user may already be in another field, or in the open list of a select, when the timer fires
+  const userHasFocusRef = useRef(false);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      if (typeof autoFocusInputRef?.current?.focus === 'function') {
+      if (!userHasFocusRef.current && typeof autoFocusInputRef?.current?.focus === 'function') {
         autoFocusInputRef.current.focus();
       }
     }, autoFocusRefDelay);
@@ -124,6 +126,9 @@ export default function ViewMatterForm(props: ViewMatterFormProps) {
       container
       data-testid="God/(esm/_D0xk0Oq_EeuMzos2n42msw)/TransferObjectFormPageContainer"
       sx={{ width: '100%' }}
+      onFocus={() => {
+        userHasFocusRef.current = true;
+      }}
     >
       <Grid
         data-testid="God/(esm/_D0xk0Oq_EeuMzos2n42msw)/TransferObjectFormVisualElement"

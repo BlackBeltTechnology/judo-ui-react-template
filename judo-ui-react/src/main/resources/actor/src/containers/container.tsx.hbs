@@ -76,10 +76,12 @@ export default function {{ containerComponentName container }}(props: {{ contain
     {{/ each }}
     {{# if container.form }}
     const autoFocusInputRef = useRef<any>(null);
+    // The user may already be in another field, or in the open list of a select, when the timer fires
+    const userHasFocusRef = useRef(false);
 
     useEffect(() => {
       const timeout = setTimeout(() => {
-        if (typeof autoFocusInputRef?.current?.focus === 'function') {
+        if (!userHasFocusRef.current && typeof autoFocusInputRef?.current?.focus === 'function') {
           autoFocusInputRef.current.focus();
         }
       }, autoFocusRefDelay);
@@ -90,7 +92,7 @@ export default function {{ containerComponentName container }}(props: {{ contain
   {{/ unless }}
 
   return (
-    <Grid container data-testid="{{ getXMIID container }}" sx=\{{ width: '100%' }}>
+    <Grid container data-testid="{{ getXMIID container }}" sx=\{{ width: '100%' }}{{# if container.form }} onFocus={() => { userHasFocusRef.current = true; }}{{/ if }}>
       {{# each container.children as |child| }}
         {{# if isDebugPrint }}{/* include: getWidgetTemplate() */}{{/ if }}
         {{> (getWidgetTemplate child) }}

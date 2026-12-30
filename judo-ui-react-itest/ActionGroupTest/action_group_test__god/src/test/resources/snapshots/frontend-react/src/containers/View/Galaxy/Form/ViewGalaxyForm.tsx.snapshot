@@ -84,10 +84,12 @@ export default function ViewGalaxyForm(props: ViewGalaxyFormProps) {
   const containerActions: ViewGalaxyFormActionDefinitions = customContainerHook?.(data, editMode, storeDiff) || {};
   const actions = useMemo(() => ({ ...pageActions, ...containerActions }), [pageActions, containerActions]);
   const autoFocusInputRef = useRef<any>(null);
+  // The user may already be in another field, or in the open list of a select, when the timer fires
+  const userHasFocusRef = useRef(false);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      if (typeof autoFocusInputRef?.current?.focus === 'function') {
+      if (!userHasFocusRef.current && typeof autoFocusInputRef?.current?.focus === 'function') {
         autoFocusInputRef.current.focus();
       }
     }, autoFocusRefDelay);
@@ -100,6 +102,9 @@ export default function ViewGalaxyForm(props: ViewGalaxyFormProps) {
       container
       data-testid="God/(esm/_YTwP0E7rEeycO-gUAWxcVg)/TransferObjectFormPageContainer"
       sx={{ width: '100%' }}
+      onFocus={() => {
+        userHasFocusRef.current = true;
+      }}
     >
       <Grid
         data-testid="God/(esm/_YTwP0E7rEeycO-gUAWxcVg)/TransferObjectFormVisualElement"

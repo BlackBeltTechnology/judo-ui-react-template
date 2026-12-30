@@ -225,6 +225,11 @@ The first editable, non-hidden input in a form container SHALL receive auto-focu
 - **WHEN** a form container has multiple input elements
 - **THEN** the first editable, non-hidden input receives focus on mount
 
+#### Scenario: The user is faster than the auto-focus
+
+- **WHEN** another field of the form gets the focus before the first input does
+- **THEN** the focus stays where the user put it
+
 **Key Helpers**: `UiWidgetHelper.shouldElementHaveAutoFocus()`
 
 ---
