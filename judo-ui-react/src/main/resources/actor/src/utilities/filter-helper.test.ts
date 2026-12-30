@@ -354,6 +354,52 @@ describe('filter combinations', () => {
     expect(result.length).toBe(2);
     expect(result.map((r) => r.name)).toEqual(['Jake', 'Andrea']);
   });
+
+  it('every filter counts, in any order', () => {
+    const nameLikeJ = createStringFilter('name', _StringOperation.like, 'j');
+    const ageGreaterThan40 = createNumericFilter('age', _NumericOperation.greaterThan, 40);
+
+    expect(applyInMemoryFilters([nameLikeJ, ageGreaterThan40], data).map((r) => r.name)).toEqual(['Julia']);
+    expect(applyInMemoryFilters([ageGreaterThan40, nameLikeJ], data).map((r) => r.name)).toEqual(['Julia']);
+  });
+
+  it('two filters on the same attribute', () => {
+    const from = createNumericFilter('age', _NumericOperation.greaterThan, 20);
+    const to = createNumericFilter('age', _NumericOperation.lessThan, 50);
+
+    expect(applyInMemoryFilters([from, to], data).map((r) => r.name)).toEqual(['Jake', 'Henry']);
+  });
+
+  it('filters without a value are ignored', () => {
+    const nameLikeJ = createStringFilter('name', _StringOperation.like, 'j');
+    const withoutValue = [
+      createStringFilter('name', _StringOperation.like, undefined as any),
+      createNumericFilter('age', _NumericOperation.equal, null as any),
+      createDateFilter('registered', _NumericOperation.equal, null as any),
+      createEnumerationFilter('happy', _EnumerationOperation.equals, undefined as any),
+      createBooleanFilter('isOkay', _BooleanOperation.equals, undefined as any),
+    ];
+
+    for (const filter of withoutValue) {
+      expect(applyInMemoryFilters([filter], data)).toEqual(data);
+      expect(applyInMemoryFilters([nameLikeJ, filter], data).map((r) => r.name)).toEqual(['Jake', 'Julia']);
+    }
+  });
+
+  it('empty and not empty need no value', () => {
+    const isEmpty = createBooleanFilter('isOkay', _BooleanOperation.isEmpty, undefined as any);
+    const isNotEmpty = createBooleanFilter('isOkay', _BooleanOperation.isNotEmpty, undefined as any);
+    const nameLikeJ = createStringFilter('name', _StringOperation.like, 'j');
+
+    expect(applyInMemoryFilters([isEmpty, nameLikeJ], data).map((r) => r.name)).toEqual(['Julia']);
+    expect(applyInMemoryFilters([isNotEmpty, nameLikeJ], data).map((r) => r.name)).toEqual(['Jake']);
+  });
+
+  it('trinary logic without a value finds the unknown ones', () => {
+    const isUnknown = createTrinaryLogicFilter('isOkay', _BooleanOperation.equals);
+
+    expect(applyInMemoryFilters([isUnknown], data).map((r) => r.name)).toEqual(['Julia']);
+  });
 });
 
 function createStringFilter(attributeName: keyof TestType, operator: _StringOperation, value: string): Filter {
