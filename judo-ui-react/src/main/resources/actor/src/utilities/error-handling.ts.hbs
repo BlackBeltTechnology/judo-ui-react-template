@@ -138,23 +138,28 @@ export const useErrorHandler = <T,>(): ErrorHandlerFn => {
             openFaultDialog(key, error.response.data[key]);
             return;
           case 400:
-            const errorList = response.data as ServerError<T>[];
-            errorResults.errorToastConfig = {
-              ...errorResults.errorToastConfig,
-            };
+            // not every rejected request has a list of validation errors, e.g. invalid JSON comes as an object
+            const errorList: ServerError<T>[] = Array.isArray(response.data) ? response.data : [];
+            if (!errorList.length) {
+              errorResults.toastMessage = t('judo.error.technical', {
+                defaultValue: 'Something went wrong. Please contact with the system admins.',
+              }) as string;
+              break;
+            }
             errorResults.toastMessage = t('judo.error.validation-failed', {
               defaultValue: 'Please make sure all fields are filled in correctly.',
               error,
               payload,
             }) as string;
 
-            if (exists(errorList[0].location)) {
+            const fieldErrors = errorList.filter((e) => exists(e?.location));
+            if (fieldErrors.length) {
               errorResults.validation = new Map<keyof T, string>();
               if (typeof options?.setValidation === 'function') {
                 if (dataPath) {
-                  validateRelationErrors(errorList, dataPath, errorResults.validation, t);
+                  validateRelationErrors(fieldErrors, dataPath, errorResults.validation, t);
                 } else {
-                  validateWithNestedErrors(errorList, errorResults.validation, t);
+                  validateWithNestedErrors(fieldErrors, errorResults.validation, t);
                 }
               }
             }
@@ -238,5 +243,5 @@ export const isErrorNestedValidationError = (error: any, dataPath?: string): boo
     && response.status === 400
     && Array.isArray(response.data)
     && response.data.length
-    && response.data.some((e: any) => e.location.startsWith(dataPath));
+    && response.data.some((e: any) => e?.location?.startsWith(dataPath));
 }
