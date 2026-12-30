@@ -142,6 +142,12 @@ The generator SHALL produce row selection functionality on tables.
 - **WHEN** a table has `checkboxSelection = ENABLED` and `allowSelectMultiple = true`
 - **THEN** a checkbox column is shown and multiple rows can be selected
 
+#### Scenario: Select all rows
+
+- **WHEN** the user clicks the checkbox in the table header
+- **THEN** every row on the page of a lazy table, or every row matching the filters of an eager table, is selected and available to bulk actions
+- **AND** a second click clears them
+
 ---
 
 ### Requirement: Row Actions
