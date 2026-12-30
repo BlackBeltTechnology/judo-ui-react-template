@@ -148,6 +148,11 @@ The generator SHALL produce row selection functionality on tables.
 - **THEN** every row on the page of a lazy table, or every row matching the filters of an eager table, is selected and available to bulk actions
 - **AND** a second click clears them
 
+#### Scenario: Selection after a bulk action
+
+- **WHEN** a bulk action was submitted or deleted the selected rows
+- **THEN** no row is selected, and the next bulk action gets only the rows selected after it
+
 ---
 
 ### Requirement: Row Actions
