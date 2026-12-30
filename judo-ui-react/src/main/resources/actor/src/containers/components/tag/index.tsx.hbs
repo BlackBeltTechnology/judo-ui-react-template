@@ -118,7 +118,7 @@ export function {{ componentName table }}(props: {{ componentName table }}Props)
         onItemClick={actions.{{ table.relationName }}OpenPageAction ? (target) => actions.{{ table.relationName }}OpenPageAction!(target) : undefined}
         onCreateDialogsClick={hasCreateCapability ? () => (actions as any)[createActionName('{{ table.relationName }}', 'OpenCreateFormAction')]() : undefined}
         {{# with (getClearActionDefinitionForTable table) as |clearActionDefinition| }}
-        onClearDialogsClick={ hasClearCapability ? async () => actions.{{ simpleActionDefinitionName clearActionDefinition }}!() : undefined }
+        onClearDialogsClick={ hasClearCapability ? async () => { await actions.{{ simpleActionDefinitionName clearActionDefinition }}!(); } : undefined }
         {{/ with }}
         identifierAttribute="__identifier"
         {{# unless table.isEager }}

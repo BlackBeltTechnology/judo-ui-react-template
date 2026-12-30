@@ -26,7 +26,11 @@ export type CRUDDialogOpenProps<T extends JudoStored<any>> = {
   itemTitleFn: (item: T) => string;
   selectedItems: T[];
   action: (item: T, successHandler: () => void, errorHandler: (error: any) => void) => Promise<void>;
-  onClose: (needsRefresh: boolean) => void;
+  /**
+   * Called once, when the dialog is closed and no row is running any more.
+   * `failed`: the rows that did not succeed.
+   */
+  onClose: (needsRefresh: boolean, failed?: T[]) => void;
   autoCloseOnSuccess?: boolean;
   faultPrefix?: string;
 };
@@ -37,13 +41,30 @@ export const useCRUDDialog: UseCRUDDialog = () => {
   const [createDialog, closeDialog] = useDialog();
 
   return ({ dialogTitle, itemTitleFn, selectedItems, action, onClose, autoCloseOnSuccess, faultPrefix }): void => {
+    const failed = new Set(selectedItems);
+    let started = false;
+    let closed = false;
+    let pending = 0; // rows of the current run that are not finished; the run goes on after the dialog is closed
+    const report = () => {
+      if (closed && pending === 0) {
+        onClose(started, [...failed]);
+      }
+    };
+    const finish = () => {
+      if (closed) {
+        return;
+      }
+      closed = true;
+      closeDialog();
+      report();
+    };
+
     createDialog({
       fullWidth: true,
       maxWidth: 'sm',
       onClose: (event: object, reason: string) => {
         if (reason !== 'backdropClick') {
-          closeDialog();
-          onClose(false);
+          finish();
         }
       },
       children: (
@@ -55,11 +76,26 @@ export const useCRUDDialog: UseCRUDDialog = () => {
             title: itemTitleFn(item),
             status: 'in-progress',
           }))}
-          action={action}
-          close={ (needsRefresh: boolean) => {
-            closeDialog();
-            onClose(needsRefresh);
+          action={ async (item, successHandler, errorHandler) => {
+            started = true;
+            if (pending === 0) {
+              pending = failed.size;
+            }
+            try {
+              await action(
+                item,
+                () => {
+                  failed.delete(item);
+                  successHandler();
+                },
+                errorHandler,
+              );
+            } finally {
+              pending -= 1;
+              report();
+            }
           } }
+          close={finish}
           autoCloseOnSuccess={autoCloseOnSuccess}
           faultPrefix={faultPrefix}
         />

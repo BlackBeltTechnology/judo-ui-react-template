@@ -39,7 +39,7 @@ export interface {{ componentName table }}ActionDefinitions {
         {{# if actionDefinition.isBulk }}
           {{ simpleActionDefinitionName actionDefinition }}?: (selectedRows: {{ classDataName (getReferenceClassType table) 'Stored' }}[]) => Promise<DialogResult<{{ classDataName (getReferenceClassType table) 'Stored' }}[]>>;
         {{ else }}
-          {{ simpleActionDefinitionName actionDefinition }}?: ({{# if actionDefinition.targetType }}target: {{ classDataName actionDefinition.targetType 'Stored' }}{{/ if }}) => Promise<void>;
+          {{ simpleActionDefinitionName actionDefinition }}?: ({{# if actionDefinition.targetType }}target: {{ classDataName actionDefinition.targetType 'Stored' }}{{/ if }}) => Promise<void{{# if actionDefinition.isClearAction }} | boolean{{/ if }}>;
         {{/ if }}
       {{/ if }}
     {{/ if }}

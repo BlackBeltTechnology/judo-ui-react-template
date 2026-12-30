@@ -1,0 +1,184 @@
+import type { ButtonProps } from '@mui/material/Button';
+import type { GridRowSelectionModel } from '@mui/x-data-grid{{ getMUIDataGridPlanSuffix }}';
+import type { FC, ReactElement, ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { FiltersSerializer, ToolBarActionProps } from '~/utilities';
+import { arrayToSelectionModel } from '~/utilities/table';
+import { EagerTable } from './EagerTable';
+import { LazyTable } from './LazyTable';
+
+interface GridProps {
+  onRowSelectionModelChange: (model: GridRowSelectionModel) => void;
+  disableRowSelectionExcludeModel?: boolean;
+  slots: { toolbar: FC };
+}
+
+/** What the table hands to the mocked grid and to the mocked toolbar buttons. */
+const rendered = vi.hoisted((): { grid?: GridProps; buttons: ButtonProps[] } => ({ buttons: [] }));
+
+vi.mock('@mui/material/Button', () => ({
+  default: (props: ButtonProps) => {
+    rendered.buttons.push(props);
+    return null;
+  },
+}));
+vi.mock('~/components', () => ({ CustomTablePagination: () => null }));
+vi.mock('~/components/dialog', () => ({
+  useConfirmDialog: () => ({}),
+  useDialog: () => [],
+  useFaultDialog: () => undefined,
+}));
+vi.mock('~/components/MdiIcon', () => ({ MdiIcon: () => null }));
+vi.mock('~/components/table', () => ({
+  ContextMenu: ({ children }: { children: ReactNode }) => children,
+  FixedTableFilters: () => null,
+  RowHighlightLegend: () => null,
+  columnsActionCalculator: () => [],
+  useStableSlot:
+    (render: () => ReactNode): FC =>
+    () =>
+      render(),
+  StripedDataGrid: (props: GridProps) => {
+    rendered.grid = props;
+    const Toolbar = props.slots.toolbar;
+    return <Toolbar />;
+  },
+}));
+vi.mock('@mui/x-data-grid{{ getMUIDataGridPlanSuffix }}', () => ({
+  GridLogicOperator: {},
+  GridRowEditStopReasons: {},
+  GridRowModes: {},
+  GridToolbarContainer: ({ children }: { children: ReactNode }) => children,
+  useGridApiRef: () => ({ current: null }),
+}));
+vi.mock('@pandino/react-hooks', () => ({ ComponentProxy: () => null, useTrackService: () => ({}) }));
+vi.mock('~/hooks', () => ({
+  useSnacks: () => ({}),
+  useDataStore: () => ({
+    getItemParsed: () => undefined,
+    getItemParsedWithDefault: (_: string, value: unknown) => value,
+    setItemStringified: () => undefined,
+  }),
+}));
+vi.mock('~/l10n/l10n-context', () => ({ useL10N: () => ({ locale: 'en-US' }) }));
+
+const rows = ['a', 'b', 'c'].map((id) => ({ __identifier: id, __signedIdentifier: `signed-${id}` }));
+const [a, b, c] = rows;
+
+const serializer: FiltersSerializer = { serialize: () => [], deserialize: () => [] };
+
+const toolBarAction = (name: string, isBulk: boolean): ToolBarActionProps<object> => ({
+  name,
+  id: name,
+  variant: 'text',
+  label: { translationKey: name, defaultValue: name },
+  enabled: () => true,
+  isBulk,
+});
+
+const bulk = vi.fn();
+const clear = vi.fn();
+
+const common = {
+  sidekickComponentFilter: '',
+  uniqueId: 'table',
+  {{# if (stringValueIsTrue useTableRowHighlighting) }}
+  rowHighlightingHookInterfaceKey: 'rows-highlighting',
+  {{/ if }}
+  dataProp: rows,
+  defaultSortParamsForTable: [],
+  tablePageLimit: 10,
+  tableColumns: [],
+  tableRowActions: [],
+  tableFilterOptions: [],
+  actions: { rowsBulkRemoveAction: bulk, rowsClearAction: clear },
+  dataElementId: 'rows',
+  crudOperationsDisplayed: 1,
+  transferOperationsDisplayed: 0,
+  toolBarActions: [toolBarAction('rowsBulkRemoveAction', true), toolBarAction('rowsClearAction', false)],
+  maskAction: () => '{}',
+  relationName: 'rows',
+  filtersSerializer: serializer,
+};
+
+const tables: [string, ReactElement][] = [
+  ['LazyTable', <LazyTable key="lazy" {...common} fetch={vi.fn()} refreshCounter={0} />],
+  ['EagerTable', <EagerTable key="eager" {...common} />],
+];
+
+describe.each(tables)('%s selection', (name, table) => {
+  const check = (...ids: string[]) => rendered.grid!.onRowSelectionModelChange(arrayToSelectionModel(ids));
+  const click = async (index: number) => {
+    const onClick: unknown = rendered.buttons[index].onClick;
+    if (typeof onClick === 'function') await onClick();
+  };
+  const bulkRemove = () => click(0);
+  const clearAll = () => click(1);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    rendered.buttons = [];
+    renderToStaticMarkup(table);
+  });
+
+  /** Runs a bulk action on a and b, then a second one, and gives the rows of the second. */
+  const secondBulkAfter = async (result: object) => {
+    check('a', 'b');
+    bulk.mockResolvedValueOnce(result).mockResolvedValue({ result: 'close' });
+    await bulkRemove();
+    expect(bulk).toHaveBeenLastCalledWith([a, b]);
+    await bulkRemove();
+    return bulk.mock.lastCall![0];
+  };
+
+  it('is empty when every row succeeded', async () => {
+    expect(await secondBulkAfter({ result: 'submit', data: [], failed: [] })).toEqual([]);
+  });
+
+  it('keeps only the failed rows', async () => {
+    expect(await secondBulkAfter({ result: 'delete', data: [], failed: [b] })).toEqual([b]);
+  });
+
+  it('keeps every row when all failed', async () => {
+    expect(await secondBulkAfter({ result: 'submit', data: [], failed: [a, b] })).toEqual([a, b]);
+  });
+
+  it('keeps only the failed row after "select all"', async () => {
+    // With this prop the header checkbox gives the ids of all rows: in a lazy table those of the current page.
+    expect(rendered.grid!.disableRowSelectionExcludeModel).toBe(true);
+    check('a', 'b', 'c');
+    bulk.mockResolvedValueOnce({ result: 'delete', data: [], failed: [b] }).mockResolvedValue({ result: 'close' });
+    await bulkRemove();
+    expect(bulk).toHaveBeenLastCalledWith([a, b, c]);
+    await bulkRemove();
+    expect(bulk).toHaveBeenLastCalledWith([b]);
+  });
+
+  it('stays unchanged after Cancel', async () => {
+    expect(await secondBulkAfter({ result: 'close' })).toEqual([a, b]);
+  });
+
+  it('is empty after a custom action without a list of failed rows', async () => {
+    expect(await secondBulkAfter({ result: 'submit' })).toEqual([]);
+  });
+
+  /** Clears with a selected, then runs a bulk action and gives its rows. */
+  const bulkAfterClear = async (cleared?: boolean) => {
+    check('a');
+    clear.mockResolvedValue(cleared);
+    await clearAll();
+    bulk.mockResolvedValue({ result: 'close' });
+    await bulkRemove();
+    return bulk.mock.lastCall![0];
+  };
+
+  it('is empty after Clear', async () => {
+    expect(await bulkAfterClear()).toEqual([]);
+  });
+
+  it.runIf(name === 'LazyTable')('stays unchanged when the request of Clear fails', async () => {
+    expect(await bulkAfterClear(true)).toEqual([]);
+    expect(await bulkAfterClear(false)).toEqual([a]);
+  });
+});

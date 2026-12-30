@@ -34,7 +34,7 @@ const {{ simpleActionDefinitionName action.actionDefinition }} = async (selected
         },
         autoCloseOnSuccess: true
         ,
-        onClose: async (needsRefresh) => {
+        onClose: async (needsRefresh, failed) => {
           if (needsRefresh) {
             {{# if page.container.table }}
               setRefreshCounter((prev) => prev + 1);
@@ -49,6 +49,7 @@ const {{ simpleActionDefinitionName action.actionDefinition }} = async (selected
             resolve({
               result: 'submit',
               data: [],
+              failed,
             });
           } else {
             resolve({

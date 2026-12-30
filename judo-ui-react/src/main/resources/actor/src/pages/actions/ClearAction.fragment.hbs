@@ -4,15 +4,18 @@ const {{ simpleActionDefinitionName action.actionDefinition }} = async () => {
     {{# if table.isEager }}
       storeDiff('{{ table.dataElement.name }}', []);
     {{ else }}
+      let cleared = false;
       try {
         setIsLoading(true);
         await {{ getServiceImplForPage page }}.set{{# if action.actionDefinition.isContainedRelationAction }}{{ firstToUpper action.targetDataElement.name }}{{/ if }}(owner.current, []);
+        cleared = true;
         await refresh();
       } catch(e) {
         console.error(e);
       } finally {
         setIsLoading(false);
       }
+      return cleared;
     {{/ if }}
   {{/ with }}
 };

@@ -799,15 +799,17 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
                               actions[toolBarAction.name]!(processedQueryCustomizer);
                             } else {
                               if (toolBarAction.isBulk) {
-                                const { result: bulkResult } = await actions[toolBarAction.name]!(selectedRows.current);
+                                const { result: bulkResult, failed } = await actions[toolBarAction.name]!(selectedRows.current);
                                 const reason: DialogResultReason = bulkResult;
                                 if (reason === 'submit' || reason === 'delete') {
-                                  handleOnSelection(createEmptySelectionModel()); // not resetting on refreshes because refreshes would always remove selections...
+                                  handleOnSelection(arrayToSelectionModel((failed ?? []).map(getRowIdentifier))); // not resetting on refreshes because refreshes would always remove selections...
                                 }
                               } else {
                                 if (toolBarAction.name === calculateActionName(relationName, 'clearAction')) {
-                                  await actions[toolBarAction.name]!();
-                                  handleOnSelection(createEmptySelectionModel());
+                                  const cleared = await actions[toolBarAction.name]!();
+                                  if (cleared !== false) {
+                                    handleOnSelection(createEmptySelectionModel());
+                                  }
                                 } else {
                                   await actions[toolBarAction.name]!();
                                 }
