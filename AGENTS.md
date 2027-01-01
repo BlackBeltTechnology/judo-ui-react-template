@@ -99,7 +99,7 @@ sdk env
 - **`judo-ui-typescript-rest-commons`** — shared helpers with the REST-layer generator (phase 1)
 - **Handlebars** — template engine producing TypeScript/React sources
 - **Spring Expression Language (SpEL)** 5.0.0 — path and factory expressions in `ui-react.yaml`
-- **Lombok** 1.18.34 · **Apache Felix `maven-bundle-plugin`** — OSGi bundle packaging
+- **Lombok** 1.18.48 · **Apache Felix `maven-bundle-plugin`** — OSGi bundle packaging
 
 **Generated application side**
 
@@ -112,7 +112,7 @@ sdk env
 **Build & quality**
 
 - Maven 3.9.4 with `flatten-maven-plugin` for CI-friendly `${revision}` versions
-- JaCoCo 0.8.12 · SonarQube via `sonar-maven-plugin` · JUnit 5
+- JaCoCo 0.8.16 · SonarQube via `sonar-maven-plugin` · JUnit 5
 - `frontend-maven-plugin` 1.12.1 auto-installs Node.js 22.14.0 / pnpm 9.15.9
 
 ## Architecture pointers

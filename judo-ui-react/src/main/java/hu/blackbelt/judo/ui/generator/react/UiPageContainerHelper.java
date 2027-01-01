@@ -422,7 +422,8 @@ public class UiPageContainerHelper {
         var textInputs = collectElementsOfType(container, new ArrayList<>(), TextInput.class);
         var textAreas = collectElementsOfType(container, new ArrayList<>(), TextArea.class);
         boolean hasNonTypeAheadTextInput = textInputs.stream().anyMatch(ti -> !ti.isIsTypeAheadField());
-        return hasNonTypeAheadTextInput || !textAreas.isEmpty();
+        boolean hasPasswordInput = !collectElementsOfType(container, new ArrayList<>(), PasswordInput.class).isEmpty();
+        return hasNonTypeAheadTextInput || !textAreas.isEmpty() || hasPasswordInput;
     }
 
     public static boolean containerHasTrinaryLogicCombo(PageContainer container) {

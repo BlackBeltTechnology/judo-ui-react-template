@@ -30,13 +30,15 @@ export const ContextMenu = forwardRef<ContextMenuApi, ContextMenuProps<any, any>
     const [selectedRow, setSelectedRow] = useState<string | undefined>();
     const [selectedRowData, setSelectedRowData] = useState<P | undefined>();
     const [selectedValue, setSelectedValue] = useState<any>();
-    const [filterType, setFilterType] = useState<FilterType | undefined>();
     const [textContent, setTextContent] = useState<any>();
     const [contextMenu, setContextMenu] = useState<{
       mouseX: number;
       mouseY: number;
     } | null>(null);
     const [field, setField] = useState<keyof P | undefined>();
+    // a column can have no filter option, then only copying is offered
+    const filterOption = filterOptions.find((f) => f.attributeName === field);
+    const filterType = filterOption?.filterType;
     const filterTypeMapping: Record<keyof T, FilterType> = filterOptions.reduce((prev, current) => {
       return {
         ...prev,
@@ -63,11 +65,6 @@ export const ContextMenu = forwardRef<ContextMenuApi, ContextMenuProps<any, any>
         setSelectedValue(value);
         setSelectedColumn(column);
         setContextMenu(contextMenu === null ? { mouseX: event.clientX - 2, mouseY: event.clientY - 4 } : null);
-        const fo = filterOptions.find((f) => f.attributeName === field)!;
-        const ft: FilterType | undefined = fo?.filterType;
-        if (ft) {
-          setFilterType(ft);
-        }
       }
     };
 
@@ -81,8 +78,7 @@ export const ContextMenu = forwardRef<ContextMenuApi, ContextMenuProps<any, any>
     };
 
     const filterByCell = () => {
-      if (field && selectedValue !== null && selectedValue !== undefined) {
-        const filterOption = filterOptions.find((f) => f.attributeName === field)!;
+      if (field && filterOption && selectedValue !== null && selectedValue !== undefined) {
         const filterType: FilterType = filterOption.filterType;
         onFilterByCell({
          valueId: `${field as string}-value-${new Date().toISOString()}`,
@@ -110,8 +106,7 @@ export const ContextMenu = forwardRef<ContextMenuApi, ContextMenuProps<any, any>
     };
 
     const excludeByCell = () => {
-      if (field && selectedValue !== null && selectedValue !== undefined) {
-        const filterOption = filterOptions.find((f) => f.attributeName === field)!;
+      if (field && filterOption && selectedValue !== null && selectedValue !== undefined) {
         const filterType: FilterType = filterOption.filterType;
 
         onFilterByCell({
@@ -142,8 +137,7 @@ export const ContextMenu = forwardRef<ContextMenuApi, ContextMenuProps<any, any>
     };
 
     const filterByEmpty = () => {
-      if (field) {
-        const filterOption = filterOptions.find((f) => f.attributeName === field)!;
+      if (field && filterOption) {
         const filterType: FilterType = filterOption.filterType;
         onFilterByCell({
          valueId: `${field as string}-value-${new Date().toISOString()}`,
@@ -169,8 +163,7 @@ export const ContextMenu = forwardRef<ContextMenuApi, ContextMenuProps<any, any>
     };
 
     const filterByNonEmpty = () => {
-      if (field) {
-        const filterOption = filterOptions.find((f) => f.attributeName === field)!;
+      if (field && filterOption) {
         const filterType: FilterType = filterOption.filterType;
 
         onFilterByCell({
@@ -218,30 +211,30 @@ export const ContextMenu = forwardRef<ContextMenuApi, ContextMenuProps<any, any>
           </Typography>
         </MenuItem>
         {/* Do not allow filtering for empty values */}
-        {(selectedValue !== null && selectedValue !== undefined) && <MenuItem onClick={filterByCell}>
+        {(filterOption && selectedValue !== null && selectedValue !== undefined) && <MenuItem onClick={filterByCell}>
           <MdiIcon path="equal" sx={ { mr: 1 } } />
           <Typography variant="inherit">
             {t('judo.component.Table.ContextMenu.filterBy', { defaultValue: 'Filter based on the selected value', columnName: selectedColumn?.headerName, field: field, value: selectedValue }) as string}
           </Typography>
         </MenuItem>}
-        {(filterType !== FilterType.boolean && filterType !== FilterType.trinaryLogic) && (<MenuItem onClick={excludeByCell}>
+        {(filterOption && filterType !== FilterType.boolean && filterType !== FilterType.trinaryLogic) && (<MenuItem onClick={excludeByCell}>
           <MdiIcon path="not-equal-variant" sx={ { mr: 1 } } />
           <Typography variant="inherit">
             {t('judo.component.Table.ContextMenu.excludeBy', { defaultValue: 'Exclude based on the selected value', columnName: selectedColumn?.headerName, field: field, value: selectedValue }) as string}
           </Typography>
         </MenuItem>)}
-        <MenuItem onClick={filterByEmpty}>
+        {filterOption && <MenuItem onClick={filterByEmpty}>
           <MdiIcon path="file-hidden" sx={ { mr: 1 } } />
           <Typography variant="inherit">
             {t('judo.component.Table.ContextMenu.filterByEmpty', { defaultValue: 'Filter by empty values', columnName: selectedColumn?.headerName, field: field, value: selectedValue }) as string}
           </Typography>
-        </MenuItem>
-        <MenuItem onClick={filterByNonEmpty}>
+        </MenuItem>}
+        {filterOption && <MenuItem onClick={filterByNonEmpty}>
           <MdiIcon path="file-document-outline" sx={ { mr: 1 } } />
           <Typography variant="inherit">
             {t('judo.component.Table.ContextMenu.filterByNonEmpty', { defaultValue: 'Filter by non-empty values', columnName: selectedColumn?.headerName, field: field, value: selectedValue }) as string}
           </Typography>
-        </MenuItem>
+        </MenuItem>}
       </Menu>
     );
   },

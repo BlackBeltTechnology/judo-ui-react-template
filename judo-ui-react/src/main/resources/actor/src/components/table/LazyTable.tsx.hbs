@@ -30,7 +30,8 @@ import {
   StripedDataGrid,
   columnsActionCalculator,
   RowHighlightLegend,
-  FixedTableFilters
+  FixedTableFilters,
+  useStableSlot,
 } from '~/components/table';
 import { useConfirmDialog } from '~/components/dialog';
 import { basePageSizeOptions, baseTableConfig, filterDebounceMs } from '~/config';
@@ -594,7 +595,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
     additionalToolbarActions = {};
   }
 
-  const AdditionalToolbarActions = () => {
+  const renderAdditionalToolbarActions = () => {
     return <>
       { Object.keys(additionalToolbarActions).map((key) => {
         const AdditionalButton = additionalToolbarActions[key];
@@ -724,6 +725,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
         rowSelectionModel={selectionModel}
         onRowSelectionModelChange={handleOnSelection}
         keepNonExistentRowsSelected
+        disableRowSelectionExcludeModel
         onRowClick={async (params: GridRowParams<TStored>) => {
           return (!(rowModesModel[resolveTransferId(params.row)]?.mode === GridRowModes.Edit) && onRowClick) ? (await onRowClick(params.row, containerIsForm)) : undefined
         } }
@@ -745,7 +747,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
           cell: TestIdCell,
           filterPanel: TestIdFilterPanel,
           loadingOverlay: TestIdLoadingOverlay,
-          toolbar: () => (
+          toolbar: useStableSlot(() => (
             <GridToolbarContainer sx={ { justifyContent: 'flex-start' } }>
               {
                 toolBarActions.map( (toolBarAction: ToolBarActionProps<T>) => actions[toolBarAction.name] && toolBarAction.enabled(data, selectionModel, getSelectedRows(), ownerData, isFormUpdateable) ? (
@@ -838,11 +840,11 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
                     </span>
                   </Tooltip>
                 ) : null)}
-                {<AdditionalToolbarActions />}
+                {renderAdditionalToolbarActions()}
                 <div>{/* Placeholder */}</div>
             </GridToolbarContainer>
-          ),
-          pagination: () => (
+          )),
+          pagination: useStableSlot(() => (
             <CustomTablePagination
               pageSizeOptions={pageSizeOptions}
               setPageSize={setPageSize}
@@ -854,7 +856,7 @@ export function LazyTable<T extends GridValidRowModel, TStored extends T, S exte
               totalCount={showTotalCount ? totalCount : undefined}
               tableTestId={tableTestId}
             />
-          ),
+          )),
         } }
       />
       </TableTestIdProvider>

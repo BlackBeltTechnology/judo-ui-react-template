@@ -47,9 +47,11 @@ The generator SHALL produce a multi-line MUI `<TextField>` with `multiline` prop
 
 ### Requirement: Password Input
 
-The generator SHALL produce a MUI `<TextField>` with `type="password"` from `PasswordInput` elements bound to a `PasswordType` attribute.
+The generator SHALL produce a `<DebouncedTextField>` with `type="password"` from `PasswordInput` elements bound to a `PasswordType` attribute.
 
 The input SHALL be masked by default.
+
+The input SHALL set `autoComplete="new-password"`, so that the browser does not fill in a saved password.
 
 #### Scenario: Password field
 
