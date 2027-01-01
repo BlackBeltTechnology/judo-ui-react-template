@@ -22,6 +22,12 @@ export type FileHandlingHook = () => {
     exportFile: (response: any) => void,
 };
 
+/** `filename*` has the exact name (RFC 8187), `filename` before it only Latin-1 characters. The servers send `filename*` last. */
+const fileNameFrom = (contentDisposition: string): string => {
+    const exact = contentDisposition.match(/";\s*filename\*=UTF-8''([^;"]+)$/i);
+    return exact ? decodeURIComponent(exact[1]) : contentDisposition.match(/filename="(.*)"/)![1];
+};
+
 export const fileHandling: FileHandlingHook = () => {
     const { t } = useTranslation();
     const [createDialog, closeDialog] = useDialog();
@@ -29,7 +35,7 @@ export const fileHandling: FileHandlingHook = () => {
 
     const exportFile = (response: any) => {
       if (response && response.status === 200) {
-        const fileName = response.headers['content-disposition'].match(/filename=\"(.*)\"/)[1];
+        const fileName = fileNameFrom(response.headers['content-disposition']);
         saveAsDownload(response.data, fileName, response.headers['content-type']);
       } else {
         throw new Error('Error processing download response: ' + response);
@@ -40,7 +46,7 @@ export const fileHandling: FileHandlingHook = () => {
         const response = await accessServiceImpl.downloadFile(data[attributeName], disposition);
 
         if (response && response.status === 200) {
-            const fileName = response.headers['content-disposition'].match(/filename=\"(.*)\"/)[1];
+            const fileName = fileNameFrom(response.headers['content-disposition']);
             const fileType = response.headers['content-type'];
 
 
