@@ -1,0 +1,24 @@
+# AGENTS.md — `judo-ui-react/src/main/resources/actor/src/components/widgets`
+
+React widget templates for the generated actor UI: autocomplete fields, relation inputs, card grid and filter, debounced inputs and file handling. `index.tsx.hbs` re-exports most of them.
+
+| File | Purpose |
+| --- | --- |
+| `AssociationButton.tsx.hbs` | Button that loads one related object via `fetchCall` and passes it to `navigateAction`. Exports `AssociationButton`, `AssociationBaseProps`, `AssociationButtonProps`. Disabled while loading, in `editMode`, or with no `__signedIdentifier`. Fetch errors go to `console.error`. `annotations` is accepted and never read. |
+| `AutocompleteMoreResultsHint.tsx.hbs` | Status line shown when results are cut at `limit`. Exports `AutocompleteMoreResultsHint`. Text key `judo.autocomplete.showing-first-results` with the limit in the default text. |
+| `AutocompleteNoResultsHint.tsx.hbs` | Exports `AutocompleteNoResultsHint`, which shows "No matching results". Exports `useAutocompleteHintPaper`, which returns a Paper component type that adds `AutocompleteMoreResultsHint` when `optionsLength` reaches `limit` and not loading. |
+| `BinaryInput.tsx.hbs` | File field for a binary attribute: upload, download and view through `fileHandling()`. Exports `BinaryInput`, `MimeTypeDeclaration`, `BinaryInputProps`. `uploadCallback!` is non-null asserted and called after upload with no guard. `annotations` is never read. |
+| `CardsContainer.tsx.hbs` | Paged card grid that fetches rows through `fetch`, sorts and filters them, and renders `CardElement` (default `DefaultCard`) with optional `ToolbarElement`. Exports `CardsContainer`, `CardsContainerProps`. With `delayed`, the first fetch waits for `refreshCounter > 0`. |
+| `CardsFilter.tsx.hbs` | Filter bar with one control per `CardsFilterDefinition`. `inputType` is `options` or `text`. Clicking the active option again sets its value to `null`. Text input is debounced with `debounceInputs`. Exports `CardsFilterDefinition`, `CardsFilter`. |
+| `CharacterCounter.tsx.hbs` | Shows `current/max` as a caption, coloured `error` once `current` reaches 75% of `max`. Exports `CharacterCounter`, `CharacterCounterProps`. The 0.75 threshold is hardcoded. |
+| `DebouncedNumericInput.tsx.hbs` | `NumericFormat` input that calls `onDebouncedValueChange` after `debounceInputs`. Exports `DebouncedNumericInput`, `DebouncedNumericInputProps`, `AdditionalDebouncedNumericInputProps`. `annotations` is destructured and never read. |
+| `DebouncedTextField.tsx.hbs` | `TextField` that debounces `onDebouncedChange` with `debounceInputs`. On blur with a pending value it flushes at once, so a click right after typing sees the value. Exports `DebouncedTextField`, `DebouncedTextFieldProps`. `annotations` is never read. |
+| `DefaultCard.tsx.hbs` | Default card: each column as text (first column as `h5`), dates formatted with `Intl.DateTimeFormat`, and a "Learn More" button that calls `onRowClick`. "Learn More" is hardcoded English, though `t` is declared. Exports `DefaultCard`. |
+| `DefaultToolbar.tsx.hbs` | Placeholder toolbar. Exports `DefaultToolbar`, which renders an empty `div` and ignores all its props. |
+| `ImageDisplay.tsx.hbs` | Shows an image fetched by file `token` through `AccessServiceImpl.downloadFile(token, 'inline')` as an object URL, revoked on cleanup. Exports `ImageDisplay`, `ImageDisplayProps`. Errors go to `console.error`. |
+| `NumericInput.tsx.hbs` | Locale-aware `NumericFormat` input. `formatValue` enables thousand separators. Default `decimalScale` is `0`. Exports `NumericInput`, `AdditionalNumericInputProps`. `annotations` is never read. |
+| `SingleRelationInput.tsx.hbs` | Single-object autocomplete with buttons, eager or lazy loading. Lazy mode (`isEager` false) calls `refreshAction!` without a check. Search errors in `handleSearch` are swallowed by an empty `catch`. Exports `SingleRelationInput`. `annotations` is never read. |
+| `Tags.tsx.hbs` | Experimental multi-value tag field for a collection relation. Options come from `onAutoCompleteSearch`. Search errors are logged and clear the options. Exports `Tags`, `TagsProps`. `annotations` is never read. |
+| `TextWithTypeAhead.tsx.hbs` | Text field with suggestions from `onAutoCompleteSearch`, which returns `string[]`. Search errors are swallowed. The debounced search memo has empty deps, so it keeps the first render's `handleSearch`. Exports `TextWithTypeAhead`. `annotations` is never read. |
+| `TrinaryLogicCombobox.tsx.hbs` | Select over `TRINARY_LOGIC`, offering the labels Unknown, Yes and No. `onChange` receives the key at the index of the chosen label. Exports `TrinaryLogicCombobox`. `annotations` is destructured and never read. |
+| `index.tsx.hbs` | Barrel file: 15 `export *` lines. DefaultToolbar and ImageDisplay are not re-exported. |
