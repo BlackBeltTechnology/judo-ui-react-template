@@ -7,7 +7,8 @@ Vite build in each itest module.
 
 | File | Purpose |
 |---|---|
-| `error-handling.ts.hbs` | `useErrorHandler()` maps Axios errors to snack text by status; 422 opens fault dialog, 400 fills field messages through `options.setValidation`. A pandino `ErrorHandlerInterceptor` (`ERROR_HANDLER_INTERCEPTOR_INTERFACE_KEY`) runs first. Also `isErrorOperationFault`, `validateWithNestedErrors`, `extractRelationErrorList`. |
+| `error-handling.test.ts` | Pins `useErrorHandler` for status 400: message without validation list, errors without `location`, relation fields. See change: JNG-6532 |
+| `error-handling.ts.hbs` | `useErrorHandler()` maps Axios errors to snack text by status; 422 opens fault dialog, 400 fills field messages through `options.setValidation`. 400 body can be list, object or empty; only list marks fields. A pandino `ErrorHandlerInterceptor` (`ERROR_HANDLER_INTERCEPTOR_INTERFACE_KEY`) runs first. Also `isErrorOperationFault`, `validateWithNestedErrors`, `extractRelationErrorList`. See change: JNG-6532. |
 | `file-handling.test.ts` | Vitest, no renderer, translation, dialog and `AccessServiceImpl` stubbed. Asserts `exportFile` and `downloadFile` (attachment) pass response `content-type` to `saveAsDownload`, list-valued header ends as `GENERIC_MEDIA_TYPE`, non-200 throws. |
 | `file-handling.tsx.hbs` | `fileHandling()` hook (`FileHandlingHook`): `downloadFile`, `uploadFile`, `exportFile`, `extractFileNameFromToken`. Requested disposition decides: `inline` opens `FilePreview` dialog, else `saveAsDownload(data, fileName, fileType)`. `exportFile` saves with response `content-type`. See change: restore-download-extension (JNG-6457) |
 | `file-preview-hook.test.ts` | Vitest for `safely` and `composeFilePreviewProviders`: provider result wins, missing, declining or throwing provider gives `undefined` (default preview), first viewer in composition wins. |
