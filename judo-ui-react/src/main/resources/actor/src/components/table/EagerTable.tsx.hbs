@@ -28,6 +28,7 @@ import {
   ContextMenuApi,
   StripedDataGrid,
   columnsActionCalculator,
+  useStableSlot,
 } from '~/components/table';
 import { RowHighlightLegend, FixedTableFilters } from '~/components/table';
 import { useConfirmDialog } from '~/components/dialog';
@@ -430,7 +431,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
     additionalToolbarActions = {};
   }
 
-  const AdditionalToolbarActions = () => {
+  const renderAdditionalToolbarActions = () => {
     return <>
       { Object.keys(additionalToolbarActions).map((key) => {
         const AdditionalButton = additionalToolbarActions[key];
@@ -569,6 +570,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
         rowSelectionModel={selectionModel}
         onRowSelectionModelChange={handleOnSelection}
         keepNonExistentRowsSelected
+        disableRowSelectionExcludeModel
         onRowClick={async (params: GridRowParams<TStored>) => {
           return (!(rowModesModel[resolveTransferId(params.row)]?.mode === GridRowModes.Edit) && onRowClick) ? (await onRowClick(params.row, containerIsForm)) : undefined
         } }
@@ -585,7 +587,7 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
           cell: TestIdCell,
           filterPanel: TestIdFilterPanel,
           loadingOverlay: TestIdLoadingOverlay,
-          toolbar: () => (
+          toolbar: useStableSlot(() => (
             <GridToolbarContainer sx={ { justifyContent: 'flex-start' } }>
               {
                 toolBarActions.map( (toolBarAction: ToolBarActionProps<T>) => actions[toolBarAction.name] && toolBarAction.enabled(data, selectionModel, getSelectedRows(), ownerData, isFormUpdateable, rowModesModel) ? (
@@ -675,10 +677,10 @@ export function EagerTable<T extends GridValidRowModel, TStored extends T, S ext
                     </span>
                   </Tooltip>
                 ) : null)}
-                {<AdditionalToolbarActions />}
+                {renderAdditionalToolbarActions()}
                 <div>{/* Placeholder */}</div>
             </GridToolbarContainer>
-          ),
+          )),
         } }
       />
       </TableTestIdProvider>

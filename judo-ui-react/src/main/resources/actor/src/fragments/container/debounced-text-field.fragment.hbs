@@ -1,0 +1,48 @@
+<DebouncedTextField
+    required={actions?.is{{ firstToUpper child.attributeType.name }}Required ? actions.is{{ firstToUpper child.attributeType.name }}Required(data, editMode) : ({{# if child.requiredBy }}data.{{ child.requiredBy.name }} ||{{/ if }} {{ boolValue child.attributeType.isRequired  }})}
+    {{# if password }}
+    type="password"
+    autoComplete="new-password"
+    {{/ if }}
+    name="{{ child.attributeType.name }}"
+    data-testid={buildFieldTestId('{{ getElementId child }}')}
+    {{# if (shouldElementHaveAutoFocus child) }}
+        inputRef={autoFocusInputRef}
+    {{/ if }}
+    label={ t('{{ getTranslationKeyForVisualElement child }}', { defaultValue: '{{ child.label }}' }) as string }
+    value={ data.{{ child.attributeType.name }} ?? '' }
+    className={ clsx({
+        'JUDO-viewMode': !editMode,
+        'JUDO-required': {{ boolValue child.attributeType.isRequired }},
+    }) }
+    disabled={actions?.is{{ firstToUpper child.attributeType.name }}Disabled ? actions.is{{ firstToUpper child.attributeType.name }}Disabled(data, editMode, isLoading) : ({{# if child.enabledBy }}!data.{{ child.enabledBy.name }} ||{{/ if }} isLoading)}
+    error={ !!validation.get('{{ child.attributeType.name }}') }
+    helperText={ validation.get('{{ child.attributeType.name }}') }
+    {{# if child.onBlur }}
+    onBlur={ () => {
+        if (actions?.on{{ firstToUpper child.attributeType.name }}BlurAction) {
+            actions.on{{ firstToUpper child.attributeType.name }}BlurAction(data, storeDiff, editMode, submit);
+        }
+    } }
+    {{/ if }}
+    onDebouncedChange={ (value: string | null) => {
+        storeDiff('{{ child.attributeType.name }}', value);
+    } }
+    InputLabelProps={ { shrink: true } }
+    InputProps={ {
+        readOnly: actions?.is{{ firstToUpper child.attributeType.name }}Readonly ? actions.is{{ firstToUpper child.attributeType.name }}Readonly(data, editMode, isLoading) : ({{ boolValue child.attributeType.isReadOnly }} || !isFormUpdateable()),
+        {{# if child.icon }}
+            startAdornment: (
+                <InputAdornment position="start">
+                    <MdiIcon path="{{ child.icon.iconName }}" />
+                </InputAdornment>
+            ),
+        {{/ if }}
+    } }
+    inputProps={ {
+      'data-testid': buildFieldTestId('{{ getElementId child }}', 'input'),
+      {{# if child.attributeType.dataType.maxLength }}
+      maxLength: {{ child.attributeType.dataType.maxLength }},
+      {{/ if }}
+    } }
+/>

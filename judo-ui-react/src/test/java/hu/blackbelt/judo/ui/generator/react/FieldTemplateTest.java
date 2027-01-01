@@ -17,7 +17,7 @@ class FieldTemplateTest {
     @Test
     void textInputEmitsTheCanonicalNativeInputId() throws IOException {
         try (InputStream input = FieldTemplateTest.class.getResourceAsStream(
-                "/actor/src/containers/widget-fragments/textinput.hbs")) {
+                "/actor/src/fragments/container/debounced-text-field.fragment.hbs")) {
             String template = new String(input.readAllBytes(), StandardCharsets.UTF_8);
 
             assertTrue(template.contains("'data-testid': buildFieldTestId('{{ getElementId child }}', 'input')"));

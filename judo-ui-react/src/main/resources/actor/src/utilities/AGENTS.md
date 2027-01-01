@@ -9,6 +9,8 @@ Vite build in each itest module. Rows below cover edited files only; add a row w
 |---|---|
 | `transfer-id.ts.hbs` | Guarded transfer identity resolution and named control-id builders. Existing emitted strings stay unchanged; accepts unknown inputs without caller casts. |
 | `transfer-id.test.ts` | Exact-output contract checks for row actions, controls, profile placement and guarded identity inputs. |
+| `error-handling.test.ts` | Pins `useErrorHandler` for status 400: message without validation list, errors without `location`, relation fields. See change: JNG-6532 |
+| `error-handling.ts.hbs` | `useErrorHandler`: error → toast, field validation (`setValidation`), fault dialog (422), interceptor. 400 body can be list, object or empty; only list marks fields. See change: JNG-6532 |
 | `file-handling.tsx.hbs` | `fileHandling()` hook (`FileHandlingHook`): `downloadFile`, `uploadFile`, `exportFile`, `extractFileNameFromToken`. Requested disposition decides: `inline` opens `FilePreview` dialog, else `saveAsDownload(data, fileName, fileType)`. `exportFile` saves with response `content-type`. See change: restore-download-extension (JNG-6457) |
 | `file-preview-hook.ts.hbs` | Public extension point: `FILE_PREVIEW_HOOK_INTERFACE_KEY`, `FilePreviewInput` (`fileName`, unverified `fileType`, `blob`, `height`), `FilePreviewProvider`, `composeFilePreviewProviders`, `safely` (throwing provider = declining). See change: restore-download-extension (JNG-6457) |
 | `file-preview-model.test.ts` | Vitest: shared vectors drive `previewKind`; `downloadType` table (kept/normalised types, active content, malformed/list/wildcard/empty → `application/octet-stream`); `downloadBlob` type incl. no-type compatibility. See change: restore-download-extension (JNG-6457) |

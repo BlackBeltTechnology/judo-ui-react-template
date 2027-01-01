@@ -192,31 +192,40 @@ export const mapAllFiltersToQueryCustomizerProperties = (filters: Filter[]): Mul
   return output;
 };
 
+// A filter without a value is ignored, as in mapFiltersToQueryCustomizerProperty for tables that are filtered by the server.
+// Trinary logic is the exception: there no value means "unknown".
+const hasEffect = (filter: Filter): boolean =>
+  isFilterWithoutValue(filter) ||
+  filter.filterOption.filterType === FilterType.trinaryLogic ||
+  (filter.filterBy.value !== undefined && filter.filterBy.value !== null);
+
 export function applyInMemoryFilters<T>(filters: Filter[], data: T[]): T[] {
   let newData: T[] = [...data];
 
   for (const filter of filters) {
+    if (!hasEffect(filter)) {
+      continue;
+    }
     switch (filter.filterOption.filterType) {
       case FilterType.string:
-        newData = filterByStringOperation(filter, data);
+        newData = filterByStringOperation(filter, newData);
         break;
       case FilterType.numeric:
-        newData = filterByNumericOperation(filter, data);
+        newData = filterByNumericOperation(filter, newData);
         break;
       case FilterType.date:
       case FilterType.dateTime:
-        newData = filterByDateOperation(filter, data);
+        newData = filterByDateOperation(filter, newData);
         break;
       case FilterType.boolean:
       case FilterType.trinaryLogic:
-        newData = filterByBooleanOperation(filter, data);
+        newData = filterByBooleanOperation(filter, newData);
         break;
       case FilterType.enumeration:
-        newData = filterByEnumerationOperation(filter, data);
+        newData = filterByEnumerationOperation(filter, newData);
         break;
       default:
         console.warn(`Unsupported filter type: ${JSON.stringify(filter, null, 4)}`);
-        newData = [...data];
     }
   }
 

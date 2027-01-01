@@ -16,13 +16,13 @@
 ## Frameworks & Libraries (Generator Side)
 - **Eclipse EMF** (`ecore-xmi 2.2.3`) — Metamodel / model loading for JUDO UI models
 - **Spring Expression Language (SpEL)** (`spring-expression 5.0.0.RELEASE`) — Expressions in template registry for path/factory/condition
-- **Lombok** (`1.18.34`) — Boilerplate reduction in Java helpers
+- **Lombok** (`1.18.48`) — Boilerplate reduction in Java helpers
 - **judo-generator-commons** — Base framework providing `@TemplateHelper`, `@ContextAccessor`, `StaticMethodValueResolver`, `ThreadLocalContextHolder`
 - **judo-meta-ui** — UI metamodel types (`Application`, `PageDefinition`, `PageContainer`, `VisualElement`, etc.)
 - **judo-ui-typescript-rest-commons** — Shared helper utilities (`UiCommonsHelper`)
 - **JUnit Jupiter 5.5.1** — Unit testing
 - **Logback 1.5.12** / **SLF4J 2.0.16** — Logging
-- **JaCoCo 0.8.12** — Code coverage
+- **JaCoCo 0.8.16** — Code coverage
 
 ## Generated App Stack
 - **React 19** + **TypeScript** + **Vite**

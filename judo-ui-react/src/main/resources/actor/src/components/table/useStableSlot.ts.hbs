@@ -1,0 +1,16 @@
+{{> fragment.header.hbs }}
+
+import { useRef, useState } from 'react';
+import type { FC, ReactNode } from 'react';
+
+/**
+ * Keeps the same component for a DataGrid slot. A function created during render is a new component every time, so React
+ * replaces its elements, and a click is lost if that happens between mouse down and mouse up.
+ */
+export const useStableSlot = (render: () => ReactNode): FC => {
+  const renderRef = useRef(render);
+  renderRef.current = render;
+  const [Slot] = useState<FC>(() => () => renderRef.current());
+
+  return Slot;
+};
