@@ -64,3 +64,26 @@ describe('fileHandling saves with the server content type', () => {
     expect(saveAsDownload).toHaveBeenCalledWith(res.data, FILE_NAME, PDF);
   });
 });
+
+describe('fileHandling reads the file name of the response', () => {
+  const nameOf = (contentDisposition: string) => {
+    vi.mocked(saveAsDownload).mockClear();
+    const res = response(PDF);
+    res.headers['content-disposition'] = contentDisposition;
+    fileHandling().exportFile(res);
+    return vi.mocked(saveAsDownload).mock.calls[0][1];
+  };
+
+  it('prefers the exact name', () => {
+    expect(nameOf('attachment; filename="árvíztürö.pdf"; filename*=UTF-8\'\'%C3%A1rv%C3%ADzt%C5%B1r%C5%91.pdf')).toBe('árvíztűrő.pdf');
+    expect(nameOf('attachment; filename="a_b.pdf"; filename*=UTF-8\'\'a%22b.pdf')).toBe('a"b.pdf');
+  });
+
+  it('works without an exact name', () => {
+    expect(nameOf('attachment;filename="stars.xlsx"')).toBe('stars.xlsx');
+  });
+
+  it('does not take a part of the name for the exact name', () => {
+    expect(nameOf('attachment; filename="a; filename*=UTF-8\'\'b.pdf"')).toBe("a; filename*=UTF-8''b.pdf");
+  });
+});
