@@ -4,4 +4,4 @@ Scrollable content of the side drawer.
 
 | File | Purpose |
 | --- | --- |
-| `index.tsx.hbs` | Exports `DrawerContent`: `SimpleBar` in a column flex wrapper around `Navigation`. |
+| `index.tsx.hbs` | Exports `DrawerContent`: `SimpleBar` around `Navigation`, with `.simplebar-content` styled as a column flex box. |

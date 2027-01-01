@@ -1,6 +1,6 @@
 # AGENTS.md — `judo-ui-react/src/main/resources/actor/src/custom`
 
-Handlebars templates that generate the customization stubs of a project. Most files register one hook or component with the pandino bundle context; `custom-element-types` and `interfaces` only declare types, `index` only re-exports. Most bodies are placeholder stubs the project must fill in or delete.
+Handlebars templates that generate the customization stubs of a project. Most files register one hook or component with the pandino bundle context; `custom-element-types` declares types and an interface key, `interfaces` only types, `index` re-exports and creates `applicationCustomizer`. Most bodies are placeholder stubs the project must fill in or delete.
 
 | File | Purpose |
 | --- | --- |
@@ -14,5 +14,5 @@ Handlebars templates that generate the customization stubs of a project. Most fi
 | `default-page-hook-registration.ts.hbs` | Registers a page actions hook that returns an empty object. Reads `getRouterPageData` only when `openInDialog` is set. Builds a service from `judoAxiosProvider` only when a service implementation exists. |
 | `index.tsx.hbs` | Re-exports `custom-element-types` and `interfaces`. Creates `applicationCustomizer` as `new DefaultApplicationCustomizer()` at module load. |
 | `interfaces.ts.hbs` | Declares `ApplicationCustomizer`, `GenericProxyProps`, `AttributeBasedProxyProps`, `TableProxyProps` and `LinkProxyProps`. `LinkProxyProps` types `isLoading` and `isDraft` as functions, while `GenericProxyProps.isLoading` is a boolean. |
-| `menu-hook-registration.ts.hbs` | Registers `CustomMenuActionsHook` as `MENU_ACTIONS_HOOK_INTERFACE_KEY`. Emitted only when the application has menu operations. Returns an empty object; the `Impl` factories it declares are unused. |
+| `menu-hook-registration.ts.hbs` | Registers `CustomMenuActionsHook` as `MENU_ACTIONS_HOOK_INTERFACE_KEY`. The code is emitted only when the application has menu operations, otherwise just a comment. Returns an empty object; the `Impl` factories it declares are unused. |
 | `sub-theme-hook-registration.tsx.hbs` | Registers a sub-theme function as `SubThemeHook` with its name. Returns an MUI `components` override for `MuiPaper` using `alpha`. The function takes `data` but never reads it. |

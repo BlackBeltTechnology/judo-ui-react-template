@@ -1,6 +1,6 @@
 # AGENTS.md — `judo-ui-react/src/main/resources/actor/src/components-api`
 
-Type-only public API of the generated React UI components, split into `components` and `dialog`. Mostly type-only: interfaces and enums. One runtime constant, `TRINARY_LOGIC` in `components/TrinaryLogic.ts.hbs`.
+Public type API of the generated React UI components, split into `components` and `dialog`. Mostly interfaces and types. Runtime values: the `TRINARY_LOGIC` `Map` in `components/TrinaryLogic.ts.hbs` and the `FilterType` enum in `dialog/FilterDialog.ts.hbs`.
 
 | File | Purpose |
 | --- | --- |

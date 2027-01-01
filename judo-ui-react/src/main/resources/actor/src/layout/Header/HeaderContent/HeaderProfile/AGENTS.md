@@ -4,4 +4,4 @@ Profile button of the app bar, used only with authentication.
 
 | File | Purpose |
 | --- | --- |
-| `index.tsx.hbs` | Exports `HeaderProfile`: avatar button with a grow popper holding `ProfilePopup`. Profile page opens through the dialog hook or `routeTo` call, but the import is `calculateNavigationRoute`. `isAuthenticated` is unused. `useJudoNavigation` is imported even without a profile page. |
+| `index.tsx.hbs` | Exports `HeaderProfile`: avatar button with a grow popper holding `ProfilePopup`. Profile page opens through its dialog hook when `openInDialog`, else `navigate` to the route function named by the `calculateNavigationRoute` helper. `isAuthenticated` is unused. `useJudoNavigation` is imported even without a profile page. |

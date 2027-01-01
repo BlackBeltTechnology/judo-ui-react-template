@@ -4,5 +4,5 @@ Template for a generated tag component: a collection relation shown as removable
 
 | File | Purpose |
 | --- | --- |
-| `index.tsx.hbs` | Function `{{ componentName table }}` around `<Tags>`, always with `isBinary={true}`. Wires `onValueChange` and `onAsyncLoad`. Exports `filtersSerializer`, built from `serializeFilters` and `deserializeFilters`. |
+| `index.tsx.hbs` | Function `{{ componentName table }}` around `<Tags>`, with `isBinary={true}` only for a binary autocomplete column. Wires `onValueChange`, and `onAsyncLoad` for non-eager tables with a refresh action. Exports `filtersSerializer`, built from `serializeFilters` and `deserializeFilters`. |
 | `types.ts.hbs` | Types `...ActionDefinitions` (`get...Mask`, `get...RowRepresentation`, and optional autocomplete range and add actions, present only when the model defines them) and `...Props`. |
