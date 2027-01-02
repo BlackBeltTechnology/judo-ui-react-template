@@ -8,7 +8,7 @@ Make sure your development environment complies with the requirements from the p
 
 | Tool | Version | Installation |
 |------|---------|-------------|
-| Java | 21 | Via sdkman: `sdk env` |
+| Java | JDK 25 (code targets Java 21) | Via sdkman: `sdk env` |
 | Maven | 3.9.4+ | Via sdkman |
 | Node.js | 22.14.0 | Auto-installed by `frontend-maven-plugin` during build |
 | pnpm | 9.15.9 | Auto-installed by `frontend-maven-plugin` during build |
