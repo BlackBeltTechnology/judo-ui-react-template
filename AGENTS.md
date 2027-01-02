@@ -34,7 +34,7 @@ run both phases in order and pass template parameters — `muiLicensePlan`,
 **Repository:** BlackBeltTechnology/judo-ui-react-template ·
 **Artifact:** `hu.blackbelt.judo.generator:judo-ui-react-template`
 (packaging `pom`, version `${revision}` = `1.0.0-SNAPSHOT`) ·
-**License:** EPL-2.0 · **Java:** 21 (21.0.7-zulu via sdkman) ·
+**License:** EPL-2.0 · **Java:** 21 bytecode, built on JDK 25 (25.0.4-zulu via sdkman) ·
 **Build:** Maven 3.9.4, mvnd-capable parallel builds.
 
 ## Reactor map
@@ -122,7 +122,7 @@ sdk env
 - `judo-ui-react/src/main/java/hu/blackbelt/judo/ui/generator/react/` — the helper classes; templates call them from `ui-react.yaml` in SpEL form, e.g. `#getPagesForRouting(#application)`.
 - Generated code exposes Pandino interface keys (e.g. `ROUTE_GOD_GALAXIES_TABLE_INTERFACE_KEY`) as the supported runtime customization seam.
 - The pipeline runs in two phases: phase 1 generates the TypeScript REST layer (types, services, Axios) via `judo-ui-typescript-rest-template`; phase 2 generates the React UI from this repo.
-- Build environment is pinned by `.sdkmanrc` (Java 21.0.7-zulu, Maven 3.9.4, mvnd 1.0-m6-m40); test logging is configured by the repo-root `logback-test.xml`; `full-build-parallel.sh` drives the mvnd parallel build.
+- Build environment is pinned by `.sdkmanrc` (Java 25.0.4-zulu, Maven 3.9.4, mvnd 1.0-m6-m40); test logging is configured by the repo-root `logback-test.xml`; `full-build-parallel.sh` drives the mvnd parallel build.
 - [README.md](README.md) — project overview and usage example.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — development setup and submission guidelines.
 - [.github/CIFLOW.md](.github/CIFLOW.md) — branch strategy and CI/CD workflow.
@@ -131,7 +131,7 @@ sdk env
 
 ## Development environment
 
-**Required:** Java 21 JDK (`sdk env` reads `.sdkmanrc`) · Maven 3.9.4+ ·
+**Required:** JDK 25 (`sdk env` reads `.sdkmanrc`) · Maven 3.9.4+ ·
 Node.js 22.14.0 / pnpm 9.15.9 (auto-installed during the build, or bypass with
 `-DskipPrepareNodeJS`). **Optional:** mvnd for parallel builds. The `.vscode`
 directory is git-ignored — IDE settings stay local to each developer.

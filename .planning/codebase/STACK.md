@@ -8,7 +8,7 @@
 - **XML** — Maven POMs, EMF/XMI models
 
 ## Runtime & Build
-- **Java 21** (source/target in `pom.xml`)
+- **Java 21** (`<release>` in `pom.xml`), built on JDK 25
 - **Maven 3.9.4** — Build system (multi-module reactor)
 - **Node 22.14.0** / **pnpm 9.15.9** — For building generated React apps (via `frontend-maven-plugin 1.12.1`)
 - **OSGi Bundle** — Core module packaged as OSGi bundle (`maven-bundle-plugin`)
